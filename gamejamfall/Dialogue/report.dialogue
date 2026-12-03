@@ -493,11 +493,12 @@ if amount > 0
 ~ closing_in
 % {{name}} says the house feels smaller and smaller every morning.
 % {{name}} says part of them wishes the rot got them
-% {{name}} started laughing hysterically, then crying. no one could understand what they said. 
+% {{name}} started laughing hysterically, then crying. no one could understand what they said.
 % {{name}} says there's nobody left out there. No one who has not been infected.
 % {{name}} stopped counting the days. "What's the point?"
-%1.01 {{name}} says they don't even take pleasure in the blue sky anymore. 
+%1.01 {{name}} says they don't even take pleasure in the blue sky anymore.
 % {{name}} was staring at the wall all night.
+% {{name}} says trying to survive is futile.
 => END
 
 ~ went_hungry
