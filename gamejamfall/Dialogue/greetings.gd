@@ -5,11 +5,11 @@ extends RefCounted
 ## picks one of its sets. Edit in the Desk, or by hand and then "Import from game".
 
 const SETS := {
-	"Paranoid": [11, 12, 23],
-	"Gossip": [2, 18, 24],
-	"Thief": [5, 1, 25],
-	"Hoarder": [15, 8],
-	"Lone wolf": [3, 17],
+	"Paranoid": [11, 12, 23, 26],
+	"Gossip": [2, 18, 24, 27],
+	"Thief": [5, 1, 25, 28],
+	"Hoarder": [15, 29],
+	"Lone wolf": [8, 3, 17],
 	"Hothead": [6],
 	"Nerd": [10, 13],
 	"Schemer": [21, 0],

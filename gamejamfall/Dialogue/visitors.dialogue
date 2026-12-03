@@ -1,20 +1,16 @@
-# Each visitor has the same three cues: v<id>_greet, v<id>_tested, v<id>_rejected.
-# all three cues come from the same personality.
-# To add a set: add v<next>_... cues and add its weight to Balance.DIALOGUE_SET_WEIGHTS
-# (1.0 = regular, 0.5 = half as common, 0.25 = a quarter as common).
-# Keep each line under ~85 characters (4 lines in the door's textbox); split longer speeches into several lines.
+# Written by the Dialogue Desk (Export for Godot). Edits made here are fine too:
+# bring them back into the Desk with "Import from game" before anyone edits there.
+#
+# Each visitor greeting set has three cues: v<id>_greet, v<id>_tested, v<id>_rejected.
+# A visitor's FIRST attribute picks one of that attribute's sets (see Dialogue/greetings.gd).
+# Keep each line under ~85 characters (4 lines in the door's textbox).
 # Every cue must end with => END, or it runs on into the next cue.
 
-# Sorted by attribute (see ATTRIBUTES in Scripts/Personality/personality_data.gd).
-# A visitor's FIRST attribute picks one of its greeting sets below. The cue names (v<n>) are
-# unchanged, so the code and the weights in Balance.DIALOGUE_SET_WEIGHTS still match.
-
-# ------------------------------------------------------------
-# Paranoid prototype: said when someone refuses the test (any set)
+# Said when someone refuses the test (any set)
 ~ refused
 % {{name}}: HA. No way im putting anything in my mouth, you crazy?
 % {{name}}: Get this thing away from me...
-% {{name}}: I ain't taking no test. 
+% {{name}}: I ain't taking no test.
 % {{name}}: Are you trying to get me sick? Get me rotted? What are you trying to put in me?
 % {{name}}: Enough with this pseudo-science bullcrap...
 % {{name}}: Hell no!
@@ -44,7 +40,6 @@
 {{name}}: Good luck to you.
 => END
 
-
 #-- v12  (conspiracy)
 
 ~ v12_greet
@@ -65,6 +60,8 @@
 {{name}}: I knew it! I knew it! I knew it!
 => END
 
+#-- v23  (weird shit)
+
 ~ v23_greet
 {{name}}: look man... let's keep this quiet...
 {{name}}: we all know that some... weird shit... has been going down...
@@ -73,7 +70,7 @@
 => END
 
 ~ v23_tested
-{{name}}: good... good... good... 
+{{name}}: good... good... good...
 {{name}}: we don't want any... weird shit... around here don't we
 => END
 
@@ -81,11 +78,31 @@
 {{name}}: ok... ok... ok... now we know where your loyalties lie
 => END
 
+#-- v26  (people reader)
+
+~ v26_greet
+{{name}}: My god. How can you trust those people?
+{{name}}: Just letting in anyone from anywhere enter your house...
+{{name}}: God bless your soul. I could never be this trusting.
+{{name}}: That being said, I could be of use. And I know it's a bit hypocritical. But I will prove myself.
+{{name}}: For better and for worse I have a talent as far as reading people goes. Who's good and who's not. 
+{{name}}: Consider this. I can help. If you have a free bed and if I'm kept fed.
+=> END
+
+~ v26_tested
+{{name}}: mhm...
+=> END
+
+~ v26_rejected
+{{name}}: I'd be more careful if I were you... Lest you forget those are strangers at your house
+=> END
+
+
 # ============================================================
 # GOSSIP  (Social + Skeptic)
 # ============================================================
 
-#-- v2
+#-- v2  (put in a good word)
 
 ~ v2_greet
 {{name}}: Rumor has been spreading of a safe location in this area…
@@ -103,7 +120,6 @@
 {{name}}: Hm, I wish you the best of luck
 => END
 
-
 #-- v18  (yoohoo)
 
 ~ v18_greet
@@ -119,6 +135,8 @@
 ~ v18_rejected
 {{name}}: You’re going to regret this!
 => END
+
+#-- v24  (secret)
 
 ~ v24_greet
 {{name}}: I really shouldn't be telling you this but...
@@ -137,11 +155,31 @@
 {{name}}: *their expression sour*
 {{name}}: alright, you're the boss
 => END
+
+#-- v27  (evil eye)
+
+~ v27_greet
+{{name}}: I've been watching your farm... And not in a creepy way, I promise! 
+{{name}}: You have the best setup, they say. A house to envy. 
+{{name}}: But envy is a doubled edge sword no? It gets people talking, and you don't want the wrong people talking.
+{{name}}: What do you say, boss, can I join the troupe? I know who's talking. Can shut off any evil eye, if you get what I'm getting at.  
+{{name}}: Besides, I will be fairly low maintenance. Trying to stay SNATCHED. 
+=> END
+
+~ v27_tested
+{{name}}: Yes boss!
+=> END
+
+~ v27_rejected
+{{name}}: You know what they say about envy!
+=> END
+
+
 # ============================================================
 # THIEF  (Selfish + Volatile)
 # ============================================================
 
-#-- v5
+#-- v5  (provider)
 
 ~ v5_greet
 {{name}}: Dudeeee, im sooo tired
@@ -158,12 +196,12 @@
 {{name}}: Brooooooooo, u gotta get a chill on for real.
 => END
 
-
-#-- v1
+#-- v1  (lawless world)
 
 ~ v1_greet
-{{name}}: Everyone is dead. Everyone is dead! Hahahaha.
-{{name}}: Will you let me in? Nowhere left to go.
+{{name}}: Everyone is dead. Everyone is dead!
+{{name}}: The world has turned lawless. HAHA. Some say we had it coming. There's some truth in that, no?
+{{name}}: Will you let me in? Nowhere left to go. 
 => END
 
 ~ v1_tested
@@ -174,31 +212,56 @@
 {{name}}: Bye-bye!!
 => END
 
-#--
+#-- v25  (haul)
+
 ~ v25_greet
 {{name}}: *they are wearing a big backpack*
-{{name}}: MY MY, You will not believe the haul I managed to snag. It's glorious. 
+{{name}}: MY MY, You will not believe the haul I managed to snag. It's glorious.
 {{name}}: Found this cabin up in the mountains. They had just the sweetest stuff in there. My my...
 {{name}}: Course, this house was not lived in, what do you think of me?
-{{name}}: Hey, consider giving me a bed. It seems I have the sense for goodies. 
+{{name}}: Hey, consider giving me a bed. It seems I have the sense for goodies.
 => END
+
 ~ v25_tested
 {{name}}: MY MY, what are you afraid of?
 => END
+
 ~ v25_rejected
 {{name}}: MY... MY...
 => END
+
+#-- v28  (do you remember?)
+
+~ v28_greet
+{{name}}: Hey man! Do you remember me? {{name}}? We go way back?
+{{name}}: No? Dude...
+{{name}}: I'm totally hurt... 
+{{name}}: Listen man, since everything went crazy I've been trying to find my family. And I would appreciate a place to crash for a bit. 
+{{name}}: *you notice a bleeding wound on {{name}}'s hand, wrapped with a gauze*
+{{name}}: What's that? The wound? Don't worry about it.
+=> END
+
+~ v28_tested
+{{name}}: Yeah, yeah... just make it quick.
+=> END
+
+~ v28_rejected
+{{name}}: Ouch! You forget who was there for ya.
+=> END
+
+
 # ============================================================
 # HOARDER  (Selfish + Withdrawn)
 # ============================================================
 
-#-- v15  (rare (0.5): picket fence)
+#-- v15  (picket fence)
 
 ~ v15_greet
 {{name}}: College education, stable job, credit score, nice house, nice wife, nice kids
 {{name}}: Picket fence, green grass, nice TV set, Disneyland every two years.
 {{name}}: It’s all gone, I didn’t care for it anyway.
-{{name}}: Always wondered what it’s like to live like the pilgrims.
+{{name}}: Always wondered what it’s like to live like the pilgrims. 
+{{name}}: Though, I miss my TV a lot. And I mourn Disneyland. And fast food and large meals...
 => END
 
 ~ v15_tested
@@ -209,8 +272,31 @@
 {{name}}: Alright, best of luck
 => END
 
+#-- v29  (collection)
 
-#-- v8  (end of the world)
+~ v29_greet
+{{name}}: Oh boy, what a shame. Feels like humanity was cut short. 
+{{name}}: It's been exhausting carrying my collection around. Wish I had somewhere permanent for it. 
+{{name}}: I lost some football cards. Jeez, I almost lost it all. 
+{{name}}: I got some pokemon cards, magic, my little pony. xbox 360, sega genesis, super nintendo, ps vita.
+{{name}}: Name an album, I got it... CD, Vinyl, tape...
+{{name}}: Dude. I got everything. Let me stay here and I might let you look at some of my goodies.
+=> END
+
+~ v29_tested
+{{name}}: Yup!
+=> END
+
+~ v29_rejected
+{{name}}: *{{name}} walks away, dragging a large duffle bag full of miscellaneous items* 
+=> END
+
+
+# ============================================================
+# LONE WOLF  (Driven + Withdrawn)
+# ============================================================
+
+#-- v8  (it's the end of the world as we know it)
 
 ~ v8_greet
 {{name}}: It’s the end of the world, ain’t it?
@@ -229,11 +315,6 @@
 {{name}}: On we go…
 => END
 
-
-# ============================================================
-# LONE WOLF  (Driven + Withdrawn)
-# ============================================================
-
 #-- v3
 
 ~ v3_greet
@@ -249,7 +330,6 @@
 {{name}}: ...
 {{name}}: Perhaps the stars will guide me tonight
 => END
-
 
 #-- v17  (rare (0.25): silent)
 
@@ -315,7 +395,6 @@
 {{name}}: Hope the rot doesn’t come to you
 => END
 
-
 #-- v13  (zombie movie expert)
 
 ~ v13_greet
@@ -359,7 +438,6 @@
 {{name}}: You wouldn’t know talent if it was shoved down your throat with a silver spoon….
 => END
 
-
 #-- v0
 
 ~ v0_greet
@@ -397,7 +475,6 @@
 {{name}}: Chivalry is dead, huh
 => END
 
-
 #-- v19  (hey <3)
 
 ~ v19_greet
@@ -434,7 +511,6 @@
 ~ v16_rejected
 {{name}}: And to abandon your neighbor in a plight?
 => END
-
 
 #-- v14  (FREAKS)
 
@@ -477,7 +553,6 @@
 {{name}}: Ya have a nice day!
 => END
 
-
 #-- v22  (survivor)
 
 ~ v22_greet
@@ -518,7 +593,6 @@
 ~ v9_rejected
 {{name}}: It’s unfortunate. I understand though.
 => END
-
 
 #-- v20  (TREBLE TROUBLE)
 
