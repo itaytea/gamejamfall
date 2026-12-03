@@ -15,6 +15,7 @@ const BOX_RECT := Rect2(30, 30, 180, 56)
 
 var _seen := {}
 var _busy := false
+var runs_started := 0                 ## Runs started since the game opened (Main counts them). Tips only show in the first.
 var _layer := CanvasLayer.new()
 var _blocker := ColorRect.new()
 var _box: Control
@@ -82,10 +83,12 @@ func _ready() -> void:
 
 ## Shows the tip once per session. Returns right away if it was already seen.
 func tip(id: String) -> void:
-	if not ENABLED or _seen.has(id) or _busy:
+	if not ENABLED or _seen.has(id) or _busy or runs_started > 1:
 		return
 	_seen[id] = true
 	_busy = true
+	var had_focus := get_viewport().gui_get_focus_owner()   # Keys go to the tip, not the screen behind
+	get_viewport().gui_release_focus()
 	_box.text_label.text = ""
 	# Slide in from below while the screen dims
 	_panel.position.y = 135
@@ -103,6 +106,8 @@ func tip(id: String) -> void:
 	await tween.finished
 	_layer.hide()
 	_busy = false
+	if is_instance_valid(had_focus) and had_focus.is_visible_in_tree():
+		had_focus.grab_focus()
 
 
 func has_seen(id: String) -> bool:

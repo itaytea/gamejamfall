@@ -3,7 +3,7 @@ extends Control
 ## - Click a task to cycle Idle > Guard > Garden > Forage > Research (> Lab > Synth once unlocked).
 ##   Right-click goes backwards.
 ## - Foragers leave when you press End Day, so you can change your mind until then.
-## - T tests a resident (costs a meal). Anyone but known-infected can be retested.
+## - T tests a resident (costs TEST_COST meals). Anyone but known-infected can be retested.
 ## - Exile costs a meal: click X once to arm it (shows ?), click again to confirm.
 ## Rows are built in code; their look comes from the Theme on this scene's root.
 
@@ -40,6 +40,7 @@ const TASK_NAMES := {
 	Resident.Task.LAB: "Lab",
 	Resident.Task.SYNTHESIZER: "Synth",
 	Resident.Task.BUILDER: "Build Bed",
+	Resident.Task.PLOT_BUILDER: "Build Plot",
 }
 
 @onready var _day: Label = $Panel/Header/Day
@@ -49,7 +50,26 @@ const TASK_NAMES := {
 @onready var _rows: VBoxContainer = $Panel/Rows
 @onready var _columns: HBoxContainer = $Panel/Columns
 @onready var _warning: Label = $Panel/Warning
+var _pressure: Label = null
+
+
+## Prototype: a line above the warnings for WINTER / SOIL / BLIGHT (the header has no room).
+func _pressure_label() -> Label:
+	if _pressure == null:
+		_pressure = Label.new()
+		_pressure.position = Vector2(_warning.position.x, _warning.position.y - 10)
+		_pressure.size = Vector2(_warning.size.x, 9)
+		_pressure.add_theme_font_size_override("font_size", 8)
+		_pressure.add_theme_color_override("font_color", Color(0.14, 0.12, 0.12, 1))
+		_warning.get_parent().add_child(_pressure)
+	return _pressure
 @onready var _end_day: Button = $Panel/EndDay
+
+# Event log: a LOG button beside END DAY opens it (see LogView)
+const TEXTBOX_TEX := preload("res://Sprites/base_name_textbox.png")
+var _log_button: Button
+var _log_popup: Control
+var _log_view: LogView
 
 var _exile_armed: Resident = null   # Resident whose X was clicked once
 var _rebuild_queued := false
@@ -77,10 +97,109 @@ func _ready() -> void:
 	_columns.move_child(icon_space, 0)
 	GameState.residents_changed.connect(_queue_rebuild)
 	GameState.meals_changed.connect(_queue_rebuild.unbind(1))
+	_build_log()
 	_food_shown = GameState.projected_meals()
 	_rebuild()
 	_slide_in()
+	focus_default()
 	_show_tips()
+
+
+# -- Event log --
+
+## A LOG button beside END DAY (same look; END DAY gives up a little width) and the log pop-up.
+func _build_log() -> void:
+	_log_button = _end_day.duplicate(Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS | Node.DUPLICATE_USE_INSTANTIATION)
+	_log_button.name = "Log"
+	_log_button.text = "LOG"
+	$Panel.add_child(_log_button)
+	_log_button.offset_left = 164
+	_log_button.offset_right = 184
+	_end_day.offset_left = 187
+	_log_button.pressed.connect(_toggle_log)
+
+	_log_popup = Control.new()                        # Full screen: a click outside the box closes it
+	_log_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_log_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	_log_popup.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_close_log())
+	var box := NinePatchRect.new()
+	box.texture = TEXTBOX_TEX
+	box.patch_margin_left = 6
+	box.patch_margin_top = 6
+	box.patch_margin_right = 6
+	box.patch_margin_bottom = 6
+	box.position = Vector2(24, 8)
+	box.size = Vector2(192, 119)
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var title := Label.new()
+	title.text = "LOG"
+	title.position = Vector2(8, 3)
+	title.size = Vector2(176, 13)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", LogView.COLOR_TEXT)
+	box.add_child(title)
+	_log_view = LogView.new()
+	_log_view.position = Vector2(8, 18)
+	_log_view.size = Vector2(178, 95)
+	box.add_child(_log_view)
+	_log_popup.add_child(box)
+	add_child(_log_popup)
+	_log_popup.hide()
+
+
+func _toggle_log() -> void:
+	if _log_popup.visible:
+		_close_log()
+	else:
+		_log_popup.show()
+		_log_view.refresh()
+
+
+func _close_log() -> void:
+	_log_popup.hide()
+	if Cursor.pad_mode:
+		_log_button.grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if _log_popup == null or not _log_popup.visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_close_log()
+	elif event.is_action_pressed("ui_up"):
+		_log_view.scroll_by(-1)
+	elif event.is_action_pressed("ui_down"):
+		_log_view.scroll_by(1)
+	elif event.is_action_pressed("ui_accept"):
+		_close_log()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## Keyboard / gamepad: start on the first resident's job, or END DAY.
+func focus_default() -> void:
+	if _closing:
+		return
+	for row in _rows.get_children():
+		var task: Button = row.get_child(4)
+		if not task.disabled:
+			task.grab_focus()
+			return
+	_end_day.grab_focus()
+
+
+## After a rebuild: focus the new button that replaced the focused one.
+func _refocus(nav_key: String) -> void:
+	for row in _rows.get_children():
+		for c in row.get_children():
+			if c.get_meta("nav_key", "") == nav_key and not c.disabled:
+				c.grab_focus()
+				return
+	focus_default()
 
 
 ## First-time tutorial tips, once the panel has slid in.
@@ -129,6 +248,7 @@ func _queue_rebuild() -> void:
 ## redraw with tomorrow's numbers while it fades out.
 func _on_end_day() -> void:
 	_closing = true
+	get_viewport().gui_release_focus()
 	GameState.end_stage()
 
 
@@ -136,6 +256,9 @@ func _rebuild() -> void:
 	_rebuild_queued = false
 	if _closing:
 		return
+	# Keyboard / gamepad: remember which button was focused, to focus its replacement
+	var focused := get_viewport().gui_get_focus_owner()
+	var nav_key: String = focused.get_meta("nav_key", "") if focused else ""
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -145,6 +268,8 @@ func _rebuild() -> void:
 		_row_of[r] = row
 		_rows.add_child(row)
 	_bump = null
+	if nav_key != "":
+		_refocus(nav_key)
 	_refresh_header()
 	_refresh_warning()
 
@@ -153,7 +278,8 @@ func _refresh_header() -> void:
 	_day.text = "DAY %d" % GameState.day
 	_tick_food(GameState.projected_meals())
 	_farm.text = "%d/%d" % [GameState.residents.size(), GameState.max_residents]
-	_materials.text = "MATS %d" % GameState.materials   
+	_materials.text = "MATS %d" % GameState.materials   # Trust is hidden (F1 debug still shows it)
+	_pressure_label().text = Pressures.header_text(GameState.day)   # Prototype: WINTER / SOIL / BLIGHT   
 
 
 ## The projected food counts up or down to its new value, one step at a time.
@@ -197,13 +323,13 @@ func _refresh_warning() -> void:
 		cues.append("not_enough_food")
 	if not GameState.has_guard():
 		cues.append("no_guard")
-	if gardeners > Balance.GARDEN_PLOTS:
+	if gardeners > Pressures.plot_count():
 		cues.append("too_many_gardeners")
 	var values := {
 		"food": GameState.meals,
 		"projected": GameState.projected_meals(),
 		"gardeners": gardeners,
-		"plots": Balance.GARDEN_PLOTS,
+		"plots": Pressures.plot_count(),
 	}
 	var lines: Array[String] = []
 	for cue in cues.slice(0, 2):
@@ -219,12 +345,8 @@ func _make_row(r: Resident) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", COL_GAP)
 
-	var icon := TextureRect.new()
-	icon.texture = HeadIcon.for_resident(r)
-	icon.custom_minimum_size = Vector2(COL_ICON, 0)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
+	# Personality prototype: the face shows how stressed they are (calm, tense, breaking)
+	row.add_child(ResidentRows.head_icon(r, COL_ICON))
 
 	var name_label := _label(r.name, COL_NAME)
 	name_label.clip_text = true
@@ -246,6 +368,7 @@ func _make_row(r: Resident) -> HBoxContainer:
 	else:
 		task.text = TASK_NAMES[r.task]
 		task.pressed.connect(_cycle_task.bind(r, 1))
+		task.set_meta("nav_key", "task%d" % r.get_instance_id())
 		task.gui_input.connect(_on_task_gui_input.bind(r))
 	row.add_child(task)
 	if r == _bump:
@@ -257,6 +380,7 @@ func _make_row(r: Resident) -> HBoxContainer:
 	test.set_meta("no_click", true)              # Plays the test result instead
 	test.disabled = not GameState.can_test_resident(r)
 	test.pressed.connect(_on_test.bind(r))
+	test.set_meta("nav_key", "test%d" % r.get_instance_id())
 	row.add_child(test)
 
 	var exile := Button.new()
@@ -264,6 +388,7 @@ func _make_row(r: Resident) -> HBoxContainer:
 	exile.text = "?" if _exile_armed == r else "X"
 	exile.disabled = not GameState.can_exile(r)
 	exile.pressed.connect(_on_exile.bind(r))
+	exile.set_meta("nav_key", "exile%d" % r.get_instance_id())
 	row.add_child(exile)
 	return row
 

@@ -5,194 +5,25 @@
 # Keep each line under ~85 characters (4 lines in the door's textbox); split longer speeches into several lines.
 # Every cue must end with => END, or it runs on into the next cue.
 
-#-- v0
+# Sorted by attribute (see ATTRIBUTES in Scripts/Personality/personality_data.gd).
+# A visitor's FIRST attribute picks one of its greeting sets below. The cue names (v<n>) are
+# unchanged, so the code and the weights in Balance.DIALOGUE_SET_WEIGHTS still match.
 
-~ v0_greet
-{{name}}: I wandered aimlessly trying to find some form of shelter.
-{{name}}: Will you please let me stay? I have nowhere else to go, and… well…
-{{name}}: I will help you as best I can.
+# ------------------------------------------------------------
+# Paranoid prototype: said when someone refuses the test (any set)
+~ refused
+% {{name}}: HA. No way im putting anything in my mouth, you crazy?
+% {{name}}: Get this thing away from me...
+% {{name}}: I ain't taking no test. 
+% {{name}}: Are you trying to get me sick? Get me rotted? What are you trying to put in me?
+% {{name}}: Enough with this pseudo-science bullcrap...
+% {{name}}: Hell no!
 => END
 
-~ v0_tested
-{{name}}: Well, if you insist…
-=> END
 
-~ v0_rejected
-{{name}}: How could you do this to someone?
-=> END
-
-#-- v1
-
-~ v1_greet
-{{name}}: Everyone is dead. Everyone is dead! Hahahaha.
-{{name}}: Will you let me in? Nowhere left to go.
-=> END
-
-~ v1_tested
-{{name}}: Guaaah do what you must
-=> END
-
-~ v1_rejected
-{{name}}: Bye-bye!!
-=> END
-
-#-- v2
-
-~ v2_greet
-{{name}}: Rumor has been spreading of a safe location in this area…
-{{name}}: Would you please let me stop by here for a moment?
-{{name}}: It’s been forever since I’ve had a day of rest.
-{{name}}: I promise you I won’t stay for long.
-=> END
-
-~ v2_tested
-{{name}}: If that’s what it takes
-=> END
-
-~ v2_rejected
-{{name}}: I understand, I wish you the best of luck
-=> END
-
-#-- v3
-
-~ v3_greet
-{{name}}: I've been traveling for days, feels like walking in circles
-{{name}}: Would you be so kind as to let me in?
-=> END
-
-~ v3_tested
-{{name}}: If it gives you the peace of mind...
-=> END
-
-~ v3_rejected
-{{name}}: ...
-{{name}}: Perhaps the stars will guide me tonight
-=> END
-
-#-- v4
-
-~ v4_greet
-{{name}}: Those woods will trick'ya, eh?
-{{name}}: If you're not careful...
-{{name}}: ...you might find yourself walking in circles
-{{name}}: Listen, I'm very tired. Would 'preciate if u gave me a bed
-{{name}}: Whaddaya say? eh?
-=> END
-
-~ v4_tested
-{{name}}: Can't be too careful, eh?
-=> END
-
-~ v4_rejected
-{{name}}: That's too bad, eh?
-{{name}}: Ya have a nice day!
-=> END
-
-#-- v5
-
-~ v5_greet
-{{name}}: Dudeeee, im sooo tired
-{{name}}: *yawnnnnnnn*
-{{name}}: Waddaya say bro, lemme in? I make some killer brownies
-=> END
-
-~ v5_tested
-{{name}}: Chilllllllll
-=> END
-
-~ v5_rejected
-{{name}}: Brooooooooo, u gotta get a chill on for real.
-=> END
-
-#-- v6  (frat bro)
-
-~ v6_greet
-{{name}}: Suh dude
-{{name}}: I was at Delta Chi Darty when that shit went down
-{{name}}: People freaking out like you wouldn’t believe it
-{{name}}: Swear to god, never seen nothing like that
-{{name}}: Now listen, your place seems grim, fucked up.
-{{name}}: How ’bout you give me a bed? I am swole, fit to help if you will
-{{name}}: How ’bout that, pal?
-=> END
-
-~ v6_tested
-{{name}}: Bet
-=> END
-
-~ v6_rejected
-{{name}}: You’re bugging, massive L
-=> END
-
-#-- v7  (hey sugar)
-
-~ v7_greet
-{{name}}: Hey sugar,
-{{name}}: Couldn’t help but notice ya got a little safe house situation going on
-{{name}}: I have a feeling we will get along well, no?
-=> END
-
-~ v7_tested
-{{name}}: Okay hun.
-=> END
-
-~ v7_rejected
-{{name}}: Chivalry is dead, huh
-=> END
-
-#-- v8  (end of the world)
-
-~ v8_greet
-{{name}}: It’s the end of the world, ain’t it?
-{{name}}: Somehow I have come to terms with it.
-{{name}}: It’s interesting, isn’t it. You think nothing ever happens until it happens.
-{{name}}: Anyhow, could use a bed in my last few weeks on this planet
-{{name}}: Any free ones?
-=> END
-
-~ v8_tested
-{{name}}: Sure, not like those matter
-{{name}}: Who’s to say this strip is even reliable
-=> END
-
-~ v8_rejected
-{{name}}: On we go…
-=> END
-
-#-- v9  (lost friend)
-
-~ v9_greet
-{{name}}: Have you seen my friend around here?
-{{name}}: About yay tall, about yay wide
-{{name}}: No? What a shame
-{{name}}: Mind if I stay here? In case they come by?
-=> END
-
-~ v9_tested
-{{name}}: Okay
-=> END
-
-~ v9_rejected
-{{name}}: It’s unfortunate. I understand though.
-=> END
-
-#-- v10  (radio listener)
-
-~ v10_greet
-{{name}}: Man this fungus thing, really nerve wracking
-{{name}}: They say on the radio scientists have never seen anything like it
-{{name}}: It eats you from the inside out, real life zombies…
-{{name}}: I am looking for shelter, anything to offer?
-=> END
-
-~ v10_tested
-{{name}}: Promise you, got none of that rot in me
-{{name}}: But as long as I get a bed
-=> END
-
-~ v10_rejected
-{{name}}: Hope the rot doesn’t come to you
-=> END
+# ============================================================
+# PARANOID  (Skeptic + Volatile)
+# ============================================================
 
 #-- v11  (who can ya trust)
 
@@ -212,6 +43,7 @@
 ~ v11_rejected
 {{name}}: Good luck to you.
 => END
+
 
 #-- v12  (conspiracy)
 
@@ -233,39 +65,132 @@
 {{name}}: I knew it! I knew it! I knew it!
 => END
 
-#-- v13  (zombie movie expert)
-
-~ v13_greet
-{{name}}: What a day, eh?
-{{name}}: That’s nothing new to me, you see,
-{{name}}: I watched every zombie movie, I have all the knowledge you might need
-{{name}}: People think it’s not zombies, but they know nothing! This is textbook.
+~ v23_greet
+{{name}}: look man... let's keep this quiet...
+{{name}}: we all know that some... weird shit... has been going down...
+{{name}}: and i just want to let you know i don't allign myself with this... weird shit...
+{{name}}: i am sure you know what i mean... please... you know what i mean...
 => END
 
-~ v13_tested
-{{name}}: I don’t bite!
+~ v23_tested
+{{name}}: good... good... good... 
+{{name}}: we don't want any... weird shit... around here don't we
 => END
 
-~ v13_rejected
-{{name}}: Big mistake, you’d be pressed to find someone who knows as much as I do
+~ v23_rejected
+{{name}}: ok... ok... ok... now we know where your loyalties lie
 => END
 
-#-- v14  (FREAKS)
+# ============================================================
+# GOSSIP  (Social + Skeptic)
+# ============================================================
 
-~ v14_greet
-{{name}}: FREAKS! They’re all freaks. Everyone seems to have forgotten human decency.
-{{name}}: The moment some pandemic hits, we go crazy.
-{{name}}: But you, you seem normal. How about we team up?
-{{name}}: I see you got yourself a nice little garden, bet I can help with those
+#-- v2
+
+~ v2_greet
+{{name}}: Rumor has been spreading of a safe location in this area…
+{{name}}: Would you please let me stop by here for a moment?
+{{name}}: It’s been forever since I’ve had a day of rest.
+{{name}}: I promise you I will put in a good word in for you with my friends.
+{{name}}: I got lots of them.
 => END
 
-~ v14_tested
-{{name}}: Test? This “disease” is nothing more than a common flu. Whatever…
+~ v2_tested
+{{name}}: If that’s what it takes
 => END
 
-~ v14_rejected
-{{name}}: FREAK!
+~ v2_rejected
+{{name}}: Hm, I wish you the best of luck
 => END
+
+
+#-- v18  (yoohoo)
+
+~ v18_greet
+{{name}}: Yoohoo! YOOOOHOOOOO!
+{{name}}: I spied with my little eye your little hidey hole from a mile away!
+{{name}}: So whaddaya say… let me stay a little?
+=> END
+
+~ v18_tested
+{{name}}: Come on… you KNOW I’m safe.
+=> END
+
+~ v18_rejected
+{{name}}: You’re going to regret this!
+=> END
+
+~ v24_greet
+{{name}}: I really shouldn't be telling you this but...
+{{name}}: *They cup their hands besides their mouth and wishper to you*
+{{name}}: You're the talk of the town down in Smith Place
+{{name}}: Your safe house is a great source of jealousy to those lowlifes.
+{{name}}: And i'll admit, to me as well. But I am not hear to steal or pillage. No.
+{{name}}: And who knows, I might have some other useful information to you.
+=> END
+
+~ v24_tested
+{{name}}: Whatever you need to do!
+=> END
+
+~ v24_rejected
+{{name}}: *their expression sour*
+{{name}}: alright, you're the boss
+=> END
+# ============================================================
+# THIEF  (Selfish + Volatile)
+# ============================================================
+
+#-- v5
+
+~ v5_greet
+{{name}}: Dudeeee, im sooo tired
+{{name}}: *yawnnnnnnn*
+{{name}}: Waddaya say bro, lemme in?
+{{name}}: Sure I can provide! I uh... Can make some killer brownies.
+=> END
+
+~ v5_tested
+{{name}}: Chilllllllll
+=> END
+
+~ v5_rejected
+{{name}}: Brooooooooo, u gotta get a chill on for real.
+=> END
+
+
+#-- v1
+
+~ v1_greet
+{{name}}: Everyone is dead. Everyone is dead! Hahahaha.
+{{name}}: Will you let me in? Nowhere left to go.
+=> END
+
+~ v1_tested
+{{name}}: Guaaah do what you must
+=> END
+
+~ v1_rejected
+{{name}}: Bye-bye!!
+=> END
+
+#--
+~ v25_greet
+{{name}}: *they are wearing a big backpack*
+{{name}}: MY MY, You will not believe the haul I managed to snag. It's glorious. 
+{{name}}: Found this cabin up in the mountains. They had just the sweetest stuff in there. My my...
+{{name}}: Course, this house was not lived in, what do you think of me?
+{{name}}: Hey, consider giving me a bed. It seems I have the sense for goodies. 
+=> END
+~ v25_tested
+{{name}}: MY MY, what are you afraid of?
+=> END
+~ v25_rejected
+{{name}}: MY... MY...
+=> END
+# ============================================================
+# HOARDER  (Selfish + Withdrawn)
+# ============================================================
 
 #-- v15  (rare (0.5): picket fence)
 
@@ -284,22 +209,47 @@
 {{name}}: Alright, best of luck
 => END
 
-#-- v16  (rare (0.25): neighbor)
 
-~ v16_greet
-{{name}}: Bless you, neighbor
-{{name}}: As the LORD commands Israel to love their neighbor as themselves.
-{{name}}: Aren’t we all neighbors after all?
-{{name}}: If you let me in, brother, I will bless this very house
+#-- v8  (end of the world)
+
+~ v8_greet
+{{name}}: It’s the end of the world, ain’t it?
+{{name}}: Somehow I have come to terms with it.
+{{name}}: It’s interesting, isn’t it. You think nothing ever happens until it happens.
+{{name}}: Anyhow, could use a bed in my last few weeks on this planet
+{{name}}: Any free ones?
 => END
 
-~ v16_tested
-{{name}}: Amen
+~ v8_tested
+{{name}}: Sure, not like those matter
+{{name}}: Who’s to say this strip is even reliable
 => END
 
-~ v16_rejected
-{{name}}: And to abandon your neighbor in a plight?
+~ v8_rejected
+{{name}}: On we go…
 => END
+
+
+# ============================================================
+# LONE WOLF  (Driven + Withdrawn)
+# ============================================================
+
+#-- v3
+
+~ v3_greet
+{{name}}: I've been traveling for days, feels like walking in circles
+{{name}}: Would you be so kind as to let me in?
+=> END
+
+~ v3_tested
+{{name}}: If it gives you the peace of mind...
+=> END
+
+~ v3_rejected
+{{name}}: ...
+{{name}}: Perhaps the stars will guide me tonight
+=> END
+
 
 #-- v17  (rare (0.25): silent)
 
@@ -317,55 +267,76 @@
 {{name}}: .
 => END
 
-#-- v18  (yoohoo)
 
-~ v18_greet
-{{name}}: Yoohoo! YOOOOHOOOOO!
-{{name}}: I spied with my little eye your little hidey hole from a mile away!
-{{name}}: So whaddaya say… let me stay a little?
+# ============================================================
+# HOTHEAD  (Volatile + Driven)
+# ============================================================
+
+#-- v6  (frat bro)
+
+~ v6_greet
+{{name}}: Suh dude
+{{name}}: I was at Delta Chi Darty when that shit went down
+{{name}}: People freaking out like you wouldn’t believe it
+{{name}}: Swear to god, never seen nothing like that
+{{name}}: Now listen, your place seems grim, fucked up.
+{{name}}: How ’bout you give me a bed? I am swole, fit to help if you will
+{{name}}: How ’bout that, pal?
 => END
 
-~ v18_tested
-{{name}}: Come on… you KNOW I’m safe.
+~ v6_tested
+{{name}}: Bet
 => END
 
-~ v18_rejected
-{{name}}: You’re going to regret this!
+~ v6_rejected
+{{name}}: You’re bugging, massive L
 => END
 
-#-- v19  (hey <3)
 
-~ v19_greet
-{{name}}: Hey <3
-{{name}}: You’re cute. Can I come over?
+# ============================================================
+# NERD  (Withdrawn + Intelligent)
+# ============================================================
+
+#-- v10  (radio listener)
+
+~ v10_greet
+{{name}}: Man this fungus thing, really nerve wracking
+{{name}}: They say on the radio scientists have never seen anything like it
+{{name}}: It eats you from the inside out, real life zombies…
+{{name}}: I am looking for shelter, anything to offer?
 => END
 
-~ v19_tested
-{{name}}: Oh.
+~ v10_tested
+{{name}}: Promise you, got none of that rot in me
+{{name}}: But as long as I get a bed
 => END
 
-~ v19_rejected
-{{name}}: Call me <3
+~ v10_rejected
+{{name}}: Hope the rot doesn’t come to you
 => END
 
-#-- v20  (TREBLE TROUBLE)
 
-~ v20_greet
-{{name}}: Couldn’t help but notice this compound lacks… joy. Lacks… happiness.
-{{name}}: You might know me, I was part of TREBLE TROUBLE.
-{{name}}: Not “Treble Trouble”, all caps TREBLE TROUBLE!!
-{{name}}: Gotta put some respect on the best minor league adult acapella group in west Washington.
-{{name}}: I will display my talents, then, you will offer me a bed….
-{{name}}: LA LA LA LA LA LA
+#-- v13  (zombie movie expert)
+
+~ v13_greet
+{{name}}: What a day, eh?
+{{name}}: That’s nothing new to me, you see,
+{{name}}: I watched every zombie movie, I have all the knowledge you might need
+{{name}}: People think it’s not zombies, but they know nothing! This is textbook.
 => END
 
-~ v20_tested
-{{name}}: Careful on my vocal cords!
+~ v13_tested
+{{name}}: I don’t bite!
 => END
 
-~ v20_rejected
-{{name}}: You’re gonna let fungus take away THIS talent?
+~ v13_rejected
+{{name}}: Big mistake, you’d be pressed to find someone who knows as much as I do
 => END
+
+
+# ============================================================
+# SCHEMER  (Selfish + Intelligent)
+# ============================================================
 
 #-- v21  (ultra rare (0.01): two dads)
 
@@ -388,6 +359,125 @@
 {{name}}: You wouldn’t know talent if it was shoved down your throat with a silver spoon….
 => END
 
+
+#-- v0
+
+~ v0_greet
+{{name}}: I wandered aimlessly trying to find some form of shelter.
+{{name}}: Will you please let me stay? I have nowhere else to go, and… well…
+{{name}}: I will help you as best I can.
+=> END
+
+~ v0_tested
+{{name}}: Well, if you insist…
+=> END
+
+~ v0_rejected
+{{name}}: How could you do this to someone?
+=> END
+
+
+# ============================================================
+# CHARMER  (Intelligent + Social)
+# ============================================================
+
+#-- v7  (hey sugar)
+
+~ v7_greet
+{{name}}: Hey sugar,
+{{name}}: Couldn’t help but notice ya got a little safe house situation going on
+{{name}}: I have a feeling we will get along well, no?
+=> END
+
+~ v7_tested
+{{name}}: Okay hun.
+=> END
+
+~ v7_rejected
+{{name}}: Chivalry is dead, huh
+=> END
+
+
+#-- v19  (hey <3)
+
+~ v19_greet
+{{name}}: Hey <3
+{{name}}: You’re cute. Can I come over?
+=> END
+
+~ v19_tested
+{{name}}: Oh.
+=> END
+
+~ v19_rejected
+{{name}}: Call me <3
+=> END
+
+
+# ============================================================
+# IDEOLOGUE  (Skeptic + Driven)
+# ============================================================
+
+#-- v16  (rare (0.25): neighbor)
+
+~ v16_greet
+{{name}}: Bless you, neighbor
+{{name}}: As the LORD commands Israel to love their neighbor as themselves.
+{{name}}: Aren’t we all neighbors after all?
+{{name}}: If you let me in, brother, I will bless this very house
+=> END
+
+~ v16_tested
+{{name}}: Amen
+=> END
+
+~ v16_rejected
+{{name}}: And to abandon your neighbor in a plight?
+=> END
+
+
+#-- v14  (FREAKS)
+
+~ v14_greet
+{{name}}: FREAKS! They’re all freaks. Everyone seems to have forgotten human decency.
+{{name}}: The moment some pandemic hits, we go crazy.
+{{name}}: But you, you seem normal. How about we team up?
+{{name}}: I see you got yourself a nice little garden, bet I can help with those
+=> END
+
+~ v14_tested
+{{name}}: Test? This “disease” is nothing more than a common flu. Whatever…
+=> END
+
+~ v14_rejected
+{{name}}: FREAK!
+=> END
+
+
+# ============================================================
+# SURVIVALIST  (Skeptic + Withdrawn)
+# ============================================================
+
+#-- v4
+
+~ v4_greet
+{{name}}: Those woods will trick'ya, eh?
+{{name}}: If you're not careful...
+{{name}}: ...you might find yourself walking in circles
+{{name}}: Listen, I'm very tired. Would 'preciate if u gave me a bed
+{{name}}: Whaddaya say? eh?
+=> END
+
+~ v4_tested
+{{name}}: Can't be too careful, eh?
+=> END
+
+~ v4_rejected
+{{name}}: That's too bad, eh?
+{{name}}: Ya have a nice day!
+=> END
+
+
 #-- v22  (survivor)
 
 ~ v22_greet
@@ -407,6 +497,50 @@
 {{name}}: Try being in love with an intelligence asset of your adversary, that’s HARD
 => END
 
+
+# ============================================================
+# TEAM PLAYER  (Social + Driven)
+# ============================================================
+
+#-- v9  (lost friend)
+
+~ v9_greet
+{{name}}: Have you seen my friend around here?
+{{name}}: About yay tall, about yay wide
+{{name}}: No? What a shame
+{{name}}: Mind if I stay here? In case they come by?
+=> END
+
+~ v9_tested
+{{name}}: Okay
+=> END
+
+~ v9_rejected
+{{name}}: It’s unfortunate. I understand though.
+=> END
+
+
+#-- v20  (TREBLE TROUBLE)
+
+~ v20_greet
+{{name}}: Couldn’t help but notice this compound lacks… joy. Lacks… happiness.
+{{name}}: You might know me, I was part of TREBLE TROUBLE.
+{{name}}: Not “Treble Trouble”, all caps TREBLE TROUBLE!!
+{{name}}: Gotta put some respect on the best minor league adult acapella group in west Washington.
+{{name}}: I will display my talents, then, you will offer me a bed….
+{{name}}: LA LA LA LA LA LA
+=> END
+
+~ v20_tested
+{{name}}: Careful on my vocal cords!
+=> END
+
+~ v20_rejected
+{{name}}: You’re gonna let fungus take away THIS talent?
+=> END
+
+
+# ---- notes ----
 # any beds? any food?
 # are there other people here?
 # have u seen this person around here?

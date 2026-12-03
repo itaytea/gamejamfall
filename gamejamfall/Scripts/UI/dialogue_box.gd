@@ -44,13 +44,19 @@ func _ready() -> void:
 		hide()
 
 
+## The lines shown by the last play() call, as plain text (for the event log).
+var shown_lines: Array[String] = []
+
+
 func play(resource: DialogueResource, cue: String, extra_game_states: Array = []) -> void:
 	is_playing = true
+	shown_lines.clear()
 	show()
 	var line: DialogueLine = await DialogueManager.get_next_dialogue_line(resource, cue, extra_game_states)
 	while line != null:
 		if name_label:
 			name_label.text = line.character
+		shown_lines.append(("%s: %s" % [line.character, line.text]) if line.character != "" else line.text)
 		_start_typing(line.text)
 		await _advanced
 		line = await DialogueManager.get_next_dialogue_line(resource, line.next_id, extra_game_states)

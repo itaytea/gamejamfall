@@ -5,18 +5,17 @@ extends RefCounted
 
 #status on farm
 enum Status {UNKNOWN, INCONCLUSIVE, POSITIVE, NEGATIVE}
-enum Task { IDLE, GUARD, GARDENER, FORAGER, RESEARCHER, LAB, SYNTHESIZER, BUILDER }
-enum Attribute { NONE, GREEDY, BELLIGERENT, SUPERSPREADER }   #hidden from the player
+enum Task { IDLE, GUARD, GARDENER, FORAGER, RESEARCHER, LAB, SYNTHESIZER, BUILDER, PLOT_BUILDER }
 
 #possible names: waiting on sam to make list
 const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa", 
 "August", "Kier", "Harini", "Breanna", "Kailey", 
 "Audrey", "Claire", "Jared", "Ian", 
 "Jamie", "Aiden", "AJ", "DJ", "Soda", "Jimmy", "Corey",
-"Micheal", "Severino", "Arman", "Joey", "Owen", "Casper",
+"Micheal", "Arman", "Joey", "Owen", "Casper",
 "Chloe", "Ash", "Noelle", "Anthony", "James", "Williamson", "Marcus", "Justin",
-"Kiran", "Meg", "Lina", "Annaliese", "Christian", "Jensen", "Alice", "Tina", "Ronan", "Rachel",
-"Finn", "Will", "Emma", "James", "Deirdre"]
+"Kiran", "Meg", "Annaliese", "Christian", "Tina", "Ronan", "Rachel",
+"Finn", "Will", "Emma", "James", "Deirdre", "Anila", "Sadie", "Arley"]
 
 # -- resident specific values --
 
@@ -33,7 +32,15 @@ var voice: int          # Tone of voice for their text blips at the door: 0 low,
 var is_infected := false
 var days_until_death:= -1 #-1 if healthy
 var is_dead := false
-var attribute: Attribute = Attribute.NONE   #hidden: never shown to the player
+
+#personality (prototype) - hidden from the player, see Scripts/Personality/
+var id: int                     # Unique per person, for relationships
+var attributes: Array = []      # 2 attribute names from PersonalityData.ATTRIBUTES
+var stress := PersonalityData.STRESS_START
+var hunger := 0                 # Nights in a row without food
+var hoard := 0                  # Hoarder: meals hidden away
+var refused_day := -1           # Paranoid: the day they last refused a test (no asking again that day)
+static var _next_id := 1
 
 #sickness - known variables
 var known_status: Status = Status.UNKNOWN
@@ -44,19 +51,23 @@ var task: Task = Task.IDLE
 var is_away := false
 var forage_days_left := 0
 
-#create new visitor
+	#create new visitor
 static func random(infect_chance: float) -> Resident:
 	var r := Resident.new()
 	r.name = NAMES.pick_random()
-	r.dialogue_id = Balance.pick_dialogue_set()
+	r.id = _next_id
+	_next_id += 1
+	# Two different attributes; the first one decides which greeting they use at the door
+	var names: Array = PersonalityData.ATTRIBUTES.keys()
+	names.shuffle()
+	r.attributes = [names[0], names[1]]
+	r.dialogue_id = PersonalityData.ATTRIBUTES[r.attributes[0]].greetings.pick_random()
 	r.voice = randi() % 3
 	r.portrait_id = randi() % Balance.PORTRAIT_COUNT
 	r.base_id = randi() % Balance.BASE_COUNT
 	r.clothes_id = randi() % Balance.CLOTHES_COUNT
 	r.face_id = randi() % Balance.FACE_COUNT
 	r.hair_id = randi() % Balance.HAIR_COUNT
-	if randf() < Balance.ATTRIBUTE_CHANCE:
-		r.attribute = [Attribute.GREEDY, Attribute.BELLIGERENT, Attribute.SUPERSPREADER].pick_random()
 	if randf() < infect_chance:
 		r.is_infected = true
 		#has a chance to be a few days into the infection already
@@ -87,14 +98,18 @@ func tick_disease() -> bool:
 #reveals pos or neg upon a test, script calling should spend the meal
 #can fail (TEST_FAIL_CHANCE) and come back inconclusive; the player may test again
 #an infected person can also wrongly test Clear (TEST_FALSE_NEGATIVE_CHANCE); the player isn't told
-func run_test() -> void:
-	if randf() < Balance.TEST_FAIL_CHANCE:
+func run_test(fail_chance: float = Balance.TEST_FAIL_CHANCE) -> void:
+	if randf() < fail_chance:
 		known_status = Status.INCONCLUSIVE
 		return
 	if is_infected and randf() >= Balance.TEST_FALSE_NEGATIVE_CHANCE:
 		known_status = Status.POSITIVE
 	else:
 		known_status = Status.NEGATIVE
+
+## Paranoid prototype: refused a test today (shows as "Refused"; ask again tomorrow).
+func refused_today() -> bool:
+	return refused_day == GameState.day
 
 #untested or inconclusive: a test would still tell you something
 func can_be_tested() -> bool:
@@ -138,6 +153,8 @@ func return_home() -> void:
 
 # -- diaplay helpers, return String for UI --
 func status_text(current_day: int = -1) -> String:
+	if refused_today():
+		return "Refused"
 	match known_status:
 		Status.POSITIVE:
 			return "Infected"
@@ -153,8 +170,23 @@ func task_text() -> String:
 		return "foraging (%dd)" % forage_days_left
 	return Task.keys()[task].capitalize()
 	
+# -- personality helpers --
+
+## Trait -> how many times this person has it (1, or 2 if both attributes share it)
+func traits() -> Dictionary:
+	var out := {}
+	for a in attributes:
+		for t in PersonalityData.traits_of_attribute(a):
+			out[t] = out.get(t, 0) + 1
+	return out
+
+func has_trait(t: String) -> bool:
+	return traits().has(t)
+
+func has_attribute(a: String) -> bool:
+	return a in attributes
+
 # debug only
 func debug_text() -> String:
 	var clock := "healthy" if not is_infected else "%dd days left" % days_until_death
-	var attr: String = "" if attribute == Attribute.NONE else " | " + Attribute.keys()[attribute].capitalize()
-	return "%s | %s | %s%s%s" % [name, clock, task_text(), attr, " | Dead" if is_dead else ""]
+	return "%s | %s | %s | %s%s" % [name, clock, task_text(), " / ".join(attributes), " | Dead" if is_dead else ""]

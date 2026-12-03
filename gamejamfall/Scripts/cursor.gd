@@ -18,6 +18,7 @@ var _sprite := TextureRect.new()
 var _textures := {}
 var _pressed := false
 var _inside := true
+var pad_mode := false      # Set by Nav: hidden while playing with keys or a gamepad
 
 
 func _ready() -> void:
@@ -45,7 +46,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	_sprite.visible = _inside
+	_sprite.visible = _inside and not pad_mode
 	var hotspot := DEFAULT_HOTSPOT
 	var path := DEFAULT
 	if _pressed:

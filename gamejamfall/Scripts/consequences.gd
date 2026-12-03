@@ -45,6 +45,7 @@ func _play_report() -> void:
 		while i < GameState.events.size():
 			var type: String = GameState.events[i].type
 			await _dialogue.play(REPORT_DIALOGUE, type, [GameState.events[i]])
+			_log_event(_dialogue.shown_lines)               # The log keeps what was actually shown
 			if TIP_AFTER.has(type):
 				await Tutorial.tip(TIP_AFTER[type])        # First time only
 			i += 1
@@ -52,6 +53,19 @@ func _play_report() -> void:
 			break
 		await _choose_unfed()   # Adds the rest of the night's events, then keep playing
 	GameState.end_stage()
+
+
+## One log entry per event: its lines joined into sentences.
+func _log_event(lines: Array[String]) -> void:
+	var parts: Array[String] = []
+	for text in lines:
+		var t := text.strip_edges()
+		if t == "": continue
+		if not t[-1] in [".", "!", "?", "\"", "'", ")"]:
+			t += "."
+		parts.append(t)
+	if not parts.is_empty():
+		GameState.log_line(" ".join(parts))
 
 
 func _choose_unfed() -> void:
@@ -64,10 +78,18 @@ func _choose_unfed() -> void:
 	_refresh_ration()
 	_box.hide()
 	_ration.show()
+	focus_default()                                    # Keyboard / gamepad start on the first name
 	await _ration_chosen
+	get_viewport().gui_release_focus()
 	_ration.hide()
 	_box.show()
 	GameState.resolve_ration(_unfed.duplicate())
+
+
+## Keyboard / gamepad: the first name in the ration list (only while it's open).
+func focus_default() -> void:
+	if _ration.visible and _ration_list.get_child_count() > 0:
+		_ration_list.get_child(0).grab_focus()
 
 
 ## One toggle button per resident, with three label columns inside it:
@@ -85,6 +107,9 @@ func _ration_row(r: Resident) -> Button:
 ## Tonight's task. Anyone who came home from a trip tonight is shown as just back
 ## (return_home() already set them to Idle).
 func _tonight_text(r: Resident) -> String:
+	# Personality prototype: how hungry they already are matters more than their job here
+	if r.hunger > 0:
+		return "Hungry %d/%d" % [r.hunger, PersonalityData.HUNGER_DEATH]
 	for e in GameState.events:
 		if e.get("name", "") == r.name:
 			if e.type == "forager_returned": return "Back from road"

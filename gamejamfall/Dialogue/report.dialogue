@@ -15,7 +15,7 @@
 %
 	{{name}} tripped and fell while working the plot
 	they only managed to produce {{amount}} meals tonight
-% {{name}} spotted a scarecrow eating away at vegetables at the plot
+% {{name}} spotted a crow eating away at vegetables at the plot
 %
 	{{name}} reported newly grown vegetables present a weird color
 	unsure if they are edible, they threw this night's batch out
@@ -72,7 +72,7 @@ else
 => END
 
 ~ eaten
-Everyone was fed. {{amount}} meals gone, {{left}} left.
+{{amount}} meals gone, {{left}} left.
 => END
 
 ~ died
@@ -98,6 +98,54 @@ No one kept watch last night.
 % Nobody came. This time.
 => END
 
+~ quiet_road
+% The road is empty. No one will come to the door today.
+% No footsteps on the road. Nobody is coming today.
+% Nobody is out there today. Or nobody left to come.
+% The road stays empty. No visitors today.
+=> END
+
+~ food_rotted
+% Mold got into the stores. {{amount}} meals had to be thrown out.
+% Some of the stored food had gone grey and soft. {{amount}} meals lost.
+% Too much food, not enough cold. {{amount}} meals rotted.
+=> END
+
+~ winter_soon
+% The nights are getting colder. Winter is two days away.
+% Frost on the fence posts this morning. Winter's coming in two days.
+=> END
+
+~ winter_tomorrow
+% Winter starts tomorrow. For {{length}} days the garden will give half.
+% The first snow. For {{length}} days the garden will barely grow.
+=> END
+
+~ winter_ends
+% The thaw is coming. Winter ends tomorrow.
+% Meltwater in the gutters. The cold is breaking.
+=> END
+
+~ blight
+% Grey fuzz all over one of the plots. Nothing will grow there for {{nights}} nights.
+% The fungus got into the garden. One plot is dead for {{nights}} nights.
+=> END
+
+~ blight_gone
+% The blighted plot is clean again.
+% New shoots in the dead plot. It's growing again.
+=> END
+
+~ soil_tired
+% {{name}} says the soil is worn out. A plot needs to rest.
+% The garden is giving less every night. The soil needs a break.
+=> END
+
+~ job_fatigue
+% {{name}} is sick of {{job}}. Same thing, every night.
+% {{name}} has been on {{job}} too long. It's wearing on them.
+=> END
+
 ~ farm_full
 The farm is full. No one else can be let in.
 => END
@@ -112,11 +160,9 @@ The farm is full. No one else can be let in.
 	{{name}} somehow climbed the electric fence, with bruised hands to show for it
 => END
 
-~ lost_starved
-The last of the food is gone.
-One by one, the residents of the house dropped dead, exhausted from hunger
-Take comfort in the fact you were never likely to survive at all...
-The rot takes you, one way or another.
+~ no_food
+% There's nothing left to eat. Nobody eats tonight, you included.
+% The pantry is empty. Everyone goes to bed hungry.
 => END
 
 ~ lost_alone
@@ -247,7 +293,7 @@ You are safe.
 	Loud cheering noises came from the quarters tonight
 	The residents gathered around {{killer}} and {{name}}
 	{{killer}} threw a punch, immeadiatly knocking {{name}} down
-	The crowd quickly disperesed when they realized {{name}} was not getting back up
+	The crowd quickly dispersed when they realized {{name}} was not getting back up
 %
 	{{killer}} came to your room, clothes stained with blood
 	With tears rolling down their eyes, they admitted to killing {{name}} in a fit of rage
@@ -264,14 +310,6 @@ You are safe.
 	The next day, {{name}} was coughing up blood with the same hue
 => END
 
-# infected_bystander: {{from}} was a sick superspreader killed in a fight; {{name}} caught it too.
-~ infected_bystander
-% {{name}} was there when {{from}} fell. Now they're sick too.
-% 
-	{{name}} had to clean up the blood from {{from}}'s body
-	They woke up the next day with fever
-=> END
-
 ~ ration_needed
 There is not enough food to feed everyone. {{count}} resident(s) must go without.
 => END
@@ -282,6 +320,11 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 %
 	The sound of hammer to nail has kept some of the resident up tonight
 	{{name}} stayed up building a bed for a potential visitor
+=> END
+
+~ plot_built
+% {{name}} dug and fenced a new garden plot. The farm has {{plots}} plots now.
+% {{name}} spent the night turning soil. There's room for another gardener.
 => END
 
 ~ starved
@@ -300,13 +343,175 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 % {{accuser}} swears they saw {{accused}} sneaking out of the pantry.
 => END
 
-# tattle_fight: {{accuser}} says {{accused}} started the fight.
-~ tattle_fight
-% {{accuser}} insists {{accused}} started the fight.
-% {{accuser}} says it was all {{accused}}'s doing.
-%
-	{{accuser}} asked you to have a conversation
-	distraught, they told you about {{accused}}'s recent pattern in behavior
-	"It feels like we have to walk on eggshells around {{accused}}"
-	"Their violence tendencies have gotten out of hand"
+# ---------------------------------------------------------------- Personalities (prototype)
+# Night events from Scripts/Personality/social.gd. {{a}}/{{b}} or {{name}}/{{other}}.
+
+~ became_friends
+% {{a}} and {{b}} have been spending a lot of time together.
+% {{a}} and {{b}} seem close now.
 => END
+
+~ became_enemies
+% {{a}} and {{b}} can't stand each other anymore.
+% {{a}} won't even look at {{b}} now.
+% {{a}} will tell anyone that {{b}} is no good.
+% {{a}} has steam coming out of their ears whenever {{b}} speaks.
+% {{b}} says they would rather catch the rot and drop dead than have to be around {{a}}.
+=> END
+
+# Claims about someone's character. Hints, not proof: they
+# name one of the person's real traits about 60% of the time.
+~ claim_selfish
+% {{name}} is convinced {{other}} only cares about themselves.
+% {{name}} warns you {{other}} would sell any of you out for a meal.
+% {{name}} caught {{other}} talking smack behind their back. 
+=> END
+
+~ claim_volatile
+% {{name}} says {{other}} is a ticking time bomb. One bad night and they'll snap.
+% {{name}} keeps away from {{other}}. "You've seen their temper."
+% {{name}} says it's only a matter of time before {{other}} hurts someone.
+% {{name}} says they feel unsafe around {{other}}.
+=> END
+
+~ claim_skeptic
+% {{name}} says {{other}} doesn't trust anyone here, and it's poisoning the farm.
+% {{name}} complains that {{other}} always second-guesses you.
+% {{name}} says {{other}} is planting seeds of doubt in others.
+=> END
+
+~ claim_withdrawn
+% {{name}} says {{other}} creeps them out. Never says a word, just watches.
+% {{name}} says {{other}} keeps to themselves too much. "Are they hiding something?"
+% {{name}} says {{other}} has a staring problem...
+=> END
+
+~ claim_social
+% {{name}} says {{other}} is all talk. Friendly to your face, that's all.
+% {{name}} warns you {{other}} tells everyone what they want to hear.
+=> END
+
+~ claim_driven
+% {{name}} says if it was up to {{other}}, they would manage this farm by themselves
+% {{name}} thinks {{other}} cares more about the work than people.
+=> END
+
+~ claim_intelligent
+% {{name}} says {{other}} thinks they're smarter than the rest of you.
+% {{name}} doesn't trust {{other}}. "They just think they're soooo smart"
+=> END
+
+~ suspect_sick
+% {{name}} thinks {{other}} looks sickly and pale.
+% {{name}} swears they heard {{other}} coughing all night.
+% {{name}} won't sit near {{other}} anymore. "I can just tell something is up"
+% {{name}} pulled you aside. Something's off about {{other}}, they say.
+=> END
+
+~ faction
+% {{name}} has been gathering people to their side. The farm feels split.
+% {{name}} have been talking about you to people. The resident seem wary of you.
+=> END
+
+~ lecture
+% {{name}} spent the whole shift correcting {{other}}.
+% {{other}} looked ready to snap after {{name}}'s lecture.
+% 
+	{{other}} says they can't stand to work with {{name}}
+	"They think they know better."
+=> END
+
+~ nerd_breakthrough
+% {{name}} worked alone all night and found something useful.
+=> END
+
+~ rivalry
+% {{a}} and {{b}} turned the work into a competition.
+% {{a}} and {{b}} tried to outdo each other all night.
+=> END
+
+~ collapse
+% {{name}} worked until they collapsed. They need rest.
+% {{name}} are exhausted.
+% {{name}} dozed off standing up last night.
+=> END
+
+~ slipped_away
+% {{name}} is gone. They left in the night without a word.
+if amount > 0
+	They took {{amount}} meals with them.
+=> END
+
+~ comfort
+% {{name}} sat with {{other}} until they calmed down.
+% {{other}} was shaking. {{name}} stayed with them through the night.
+% {{other}} could not stop crying until {{name}} came by to sit with them.
+=> END
+
+~ shared_food
+% {{name}} gave {{other}} their dinner. {{name}} went to bed hungry instead.
+% {{name}} wouldn't let {{other}} go without. They gave up their own meal.
+=> END
+
+~ bonded
+% {{a}} and {{b}} stayed up late talking.
+% You heard {{a}} and {{b}} laughing in the dark.
+% {{a}} and {{b}} spent the night talking about their childhood.
+% {{a}} says they have more in common with {{b}} than you would expect.
+% {{a}} taught {{b}} a new card game, they stayed up late playing and whispering to each other.
+% {{a}} and {{b}} were seen outside sharing a cigarette.
+% {{a}} and {{b}} been repeating a joke only they understand all day.
+% {{a}} fell asleep next to {{b}}'s bed tonihgt.
+=> END
+
+~ defended
+% {{name}} stood up for {{other}}. "They'd never do that."
+% {{name}} wouldn't hear a word against {{other}}.
+=> END
+
+~ night_watch
+% {{name}} kept a sharp watch all night.
+% Nothing got past {{name}} last night.
+=> END
+
+~ guard_asleep
+% {{name}} fell asleep on watch.
+% {{name}} took an extra-long bathroom break while keeping guard last night.
+=> END
+
+~ rumour
+% {{name}} made sure everyone heard about {{news}}.
+% Thanks to {{name}}, the whole farm is talking about {{news}}.
+% By breakfast, {{name}} had told everyone about {{news}}.
+=> END
+
+~ grief
+% {{name}} hasn't stopped crying since losing {{other}}.
+% {{name}} took the loss of {{other}} hard.
+% Ever since {{other}} went away, you notice that {{name}} has been looking weak
+=> END
+
+~ went_hungry
+% {{names}} went to bed hungry.
+=> END
+
+~ refused_work
+% 
+	{{name}} refused to work. 
+	"Why should I, when nobody cares about me?"
+% Testing the waters, {{name}} has skipped their duties for tonight
+% {{name}} has seemed resentful lately, and tonight they refused to work
+=> END
+
+~ stash_found
+% A stash of {{amount}} meals was found under {{name}}'s bed.
+% In a box underneath {{name}}'s bed. A stash of {{amount}} meals was found. 
+=> END
+
+~ own_supplies
+% {{name}} skipped dinner, but somehow didn't seem hungry.
+% {{name}} looks completley fine, despite not touching their plate tonight.
+% You notice that {{name}} stays around for the end of dinner. Scraping leftovers from other people's plate
+% You notice {{name}} has been keeping a box underneath their bed
+=> END
+

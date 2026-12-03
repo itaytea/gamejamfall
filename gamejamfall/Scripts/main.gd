@@ -8,6 +8,7 @@ extends Control
 const FADE_TIME := 0.6
 const DEATH_HOLD := 2.0        # Seconds of black while the death sound starts, before a night where someone died
 const DEATH_EVENTS := ["died", "starved", "fight_killed", "forager_lost", "lab_lost"]
+const MENU_SCENE := "res://Scenes/main_menu.tscn"
 
 @onready var holder: Control = $StageHolder
 @onready var _fade: ColorRect = $FadeLayer/Fade
@@ -17,12 +18,13 @@ var _scenes := {
 	GameState.Stage.COMMAND: preload("res://Scenes/Command.tscn"),
 	GameState.Stage.CONSEQUENCES: preload("res://Scenes/Consequences.tscn"),
 }
-var _game_over_scene := preload("res://Scenes/Placeholders/game_over_placeholder.tscn")
+var _game_over_scene := preload("res://Scenes/GameOver.tscn")
 var _win_scene := preload("res://Scenes/Win.tscn")
 var _current: Node
 var _pending: Node            # Scene waiting to be shown once the screen is black
 var _fading := false
 var _death_hold := false      # Next fade holds on black with the death sound
+var _visitors_arrive := false # Next fade plays footsteps coming to the door
 
 
 func _ready() -> void:
@@ -31,12 +33,14 @@ func _ready() -> void:
 	GameState.game_over.connect(_on_game_over)
 	GameState.game_won.connect(_on_game_won)
 	_fade.color.a = 1.0          # Start black, fade in to the first scene
+	Tutorial.runs_started += 1   # From the second run on, no intro and no tips
 	GameState.start_new_run()
 
 
 func _on_stage_changed(stage: int) -> void:
 	if stage == GameState.Stage.CONSEQUENCES:
 		_death_hold = GameState.events.any(func(e): return e.type in DEATH_EVENTS)
+	_visitors_arrive = stage == GameState.Stage.ADMISSION
 	_show(_scenes[stage].instantiate())
 
 
@@ -59,6 +63,7 @@ func _show(scene: Node) -> void:
 
 func _transition() -> void:
 	_fading = true
+	get_viewport().gui_release_focus()                   # Nothing on the old screen stays pressable
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP     # Block clicks during the fade
 	if _current:                                         # First scene: already black
 		await _tween_fade(1.0)
@@ -66,6 +71,9 @@ func _transition() -> void:
 		_death_hold = false
 		Sfx.play("death")
 		await get_tree().create_timer(DEATH_HOLD).timeout
+	if _visitors_arrive:                                 # Someone's coming up to the door
+		_visitors_arrive = false
+		Sfx.play("footstepstowards")
 	while _pending:
 		if _current:
 			_current.queue_free()
@@ -87,6 +95,7 @@ func fade_through(swap: Callable) -> void:
 		swap.call()
 		return
 	_fading = true
+	get_viewport().gui_release_focus()
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0)
 	swap.call()
@@ -101,3 +110,13 @@ func _tween_fade(alpha: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", alpha, FADE_TIME)
 	await tween.finished
+
+
+## From the win / game over screen: fade to black, then back to the title screen.
+func go_to_menu() -> void:
+	if _fading:
+		return
+	_fading = true
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	await _tween_fade(1.0)
+	get_tree().change_scene_to_file(MENU_SCENE)

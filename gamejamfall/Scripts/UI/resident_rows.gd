@@ -14,6 +14,26 @@ const ROW_HEIGHT := 11
 const FONT_SIZE := 8
 
 
+## Head icon tint: how stressed they are (calm, tense at STRESS_TENSE, breaking at STRESS_BREAKING).
+static func stress_tint(r: Resident) -> Color:
+	if r.stress >= PersonalityData.STRESS_BREAKING:
+		return Color(1.0, 0.45, 0.45)
+	if r.stress >= PersonalityData.STRESS_TENSE:
+		return Color(1.0, 0.78, 0.55)
+	return Color.WHITE
+
+
+## A resident's head icon, tinted by stress, `width` pixels wide.
+static func head_icon(r: Resident, width: int) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = HeadIcon.for_resident(r)
+	icon.custom_minimum_size = Vector2(width, 0)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.modulate = stress_tint(r)
+	return icon
+
+
 static func status_color(r: Resident) -> Color:
 	match r.known_status:
 		Resident.Status.POSITIVE: return COLOR_INFECTED

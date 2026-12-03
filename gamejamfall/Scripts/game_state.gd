@@ -41,9 +41,14 @@ var _synth_resident: Resident = null
 var awaiting_ration := false
 var ration_short := 0                 # How many residents can't be fed tonight
 
-var _skip_admission := false          # Set when nobody guarded last night
+var _skip_admission := false          # Set when nobody guarded last night, the farm is full, or the road is empty
+var _visitors_tomorrow := 0           # Rolled each night (see _roll_visitors): who's on the road to the door
 var _garden_yield_override := -1      # Set by events; -1 = normal yield
 var _used_names: Array[String] = []  # Every name given out this run (visitors included)
+var _used_greetings: Array[int] = [] # Greeting sets (v<n>) heard at the door this run
+## Everything that happened this run, as the player saw it: [{day, lines}], oldest first.
+## Night report lines are added by the report as they're shown; door and day decisions here.
+var event_log: Array = []
 var _opening_night := false           # The run's first night: no random event, no thefts or fights
 var max_residents: int = 5
 
@@ -51,16 +56,19 @@ var max_residents: int = 5
 # Run setup
 func start_new_run() -> void:
 	day = 1
-	meals = 2
+	meals = Balance.START_MEALS
 	materials = 0
 	max_residents = 5
 	residents.clear()
 	visitors.clear()
 	_used_names.clear()
+	_used_greetings.clear()
+	event_log.clear()
 	events.clear()
 	is_over = false
 	lose_reason = ""
 	_skip_admission = false
+	_visitors_tomorrow = 0
 	research = 0.0
 	has_chemicals = false
 	synth_nights = 0
@@ -68,6 +76,8 @@ func start_new_run() -> void:
 	_synth_resident = null
 	awaiting_ration = false
 	ration_short = 0
+	Social.reset()
+	Pressures.reset()
 	
 	for i in 2:
 		var r := _make_person(0.0)                 # Guaranteed healthy...
@@ -119,8 +129,12 @@ func _start_day() -> void:
 		return
 		
 	visitors.clear()
-	for i in randi_range(Balance.VISITORS_MIN, Balance.VISITORS_MAX):
-		visitors.append(_make_person(visitor_infect_chance()))
+	# Tonight's roll decided how many come; never more than free beds
+	var count := mini(_visitors_tomorrow, max_residents - residents.size())
+	for i in count:
+		var v := _make_person(visitor_infect_chance())
+		_pick_greeting(v)
+		visitors.append(v)
 	visitors_changed.emit()
 	
 	_set_stage(Stage.ADMISSION)
@@ -136,38 +150,58 @@ func _set_stage(stage: Stage) -> void:
 func is_farm_full() -> bool:
 	return residents.size() >= max_residents
 func can_test(r: Resident) -> bool:
-	return meals >= Balance.TEST_COST and r.can_be_tested()
+	return meals >= Balance.TEST_COST and r.can_be_tested() and not r.refused_today()
 
 ## Door scene: if this returns true, play the visitor's "tested" cue.
 func test_visitor(r: Resident) -> bool:
 	if not can_test(r): return false
-	meals -= Balance.TEST_COST
-	r.run_test()
+	if not _refuses_test(r):
+		meals -= Balance.TEST_COST
+		r.run_test(_test_fail_chance())
+	_log_test(r)
 	visitors_changed.emit()
 	return true
 
 ## Residents can be retested any time (results can be wrong, and foragers can bring it home),
 ## except people already known to be infected: a positive result is always right.
 func can_test_resident(r: Resident) -> bool:
-	return meals >= Balance.TEST_COST and r.is_present() and r.known_status != Resident.Status.POSITIVE
+	return meals >= Balance.TEST_COST and r.is_present() and r.known_status != Resident.Status.POSITIVE and not r.refused_today()
 
 func test_resident(r: Resident) -> bool:
 	if not can_test_resident(r): return false
-	meals -= Balance.TEST_COST
-	r.run_test()
+	if not _refuses_test(r):
+		meals -= Balance.TEST_COST
+		r.run_test(_test_fail_chance())
+	_log_test(r)
 	residents_changed.emit()
 	return true
+
+## Personality prototype: a Paranoid person refuses half the time. No meal is spent,
+## their status reads "Refused" for the rest of the day, and they can't be asked again
+## until tomorrow. Anyone Intelligent on the farm halves failed tests.
+func _refuses_test(r: Resident) -> bool:
+	if r.has_attribute("Paranoid") and randf() < 0.5:
+		r.refused_day = day
+		return true
+	return false
+
+func _test_fail_chance() -> float:
+	var smart := present_residents().any(func(o): return o.has_trait("Intelligent"))
+	return Balance.TEST_FAIL_CHANCE * (0.5 if smart else 1.0)
 
 func admit_visitor(r: Resident) -> bool:
 	if is_farm_full(): return false
 	visitors.erase(r)
 	residents.append(r)
+	log_line("You let %s in." % r.name)
+	Social.on_admit(r)
 	visitors_changed.emit()
 	residents_changed.emit()
 	return true
 
 ## Door scene: play the visitor's "rejected" cue first, then call this.
 func turn_away(r: Resident) -> void:
+	log_line("You turned %s away." % r.name)
 	visitors.erase(r)
 	visitors_changed.emit()
 
@@ -181,6 +215,8 @@ func can_exile(r: Resident) -> bool:
 func exile(r: Resident) -> bool:
 	if not can_exile(r): return false
 	meals -= Balance.EXILE_COST
+	log_line("You exiled %s." % r.name)
+	Social.on_exile(r)
 	residents.erase(r)
 	residents_changed.emit()
 	return true
@@ -198,28 +234,45 @@ func present_residents() -> Array:
 	return residents.filter(func(r): return r.is_present())
 
 ## D: visitors are more likely to be infected the longer the outbreak goes on.
+## Visitors get sicker every day: slowly until INFECT_RAMP_DAY, then faster.
 func visitor_infect_chance() -> float:
-	return minf(Balance.VISITOR_INFECT_CHANCE + (day - 1) * Balance.VISITOR_INFECT_CHANCE_PER_DAY, Balance.INFECT_CHANCE_CAP)
+	var early := mini(day - 1, Balance.INFECT_RAMP_DAY - 1)
+	var late := maxi(day - Balance.INFECT_RAMP_DAY, 0)
+	var chance := Balance.VISITOR_INFECT_CHANCE + early * Balance.VISITOR_INFECT_CHANCE_PER_DAY + late * Balance.VISITOR_INFECT_CHANCE_PER_DAY_LATE
+	return minf(chance, Balance.INFECT_CHANCE_CAP)
 
 ## C: only GARDEN_PLOTS gardeners produce; any extra gardeners make nothing.
 func productive_gardeners() -> int:
 	var gardeners := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER).size()
-	return mini(gardeners, Balance.GARDEN_PLOTS)
+	return mini(gardeners, Pressures.plot_count())   # Blighted plots grow nothing
 
 ## Tasks this resident can be given right now. Lab and Synthesize only appear once
 ## unlocked, and only one person at a time can hold each.
 func available_tasks(r: Resident) -> Array:
-	var tasks := [Resident.Task.IDLE, Resident.Task.GUARD, Resident.Task.GARDENER, Resident.Task.FORAGER, Resident.Task.RESEARCHER]
+	var tasks := [Resident.Task.IDLE, Resident.Task.GUARD, Resident.Task.GARDENER, Resident.Task.FORAGER]
+	if research < 100.0:                       # Research is done once the lab unlocks
+		tasks.append(Resident.Task.RESEARCHER)
 	
-	# Only allow building if we have 5 materials and no one else is already building
-	if materials >= 5 and not _someone_else_on(Resident.Task.BUILDER, r):
+	# Building: one bed builder and one plot builder at most, and only with the materials
+	# left over after the other build job (so the same 5 materials can't be promised twice)
+	if _materials_free_for(r) >= Balance.BED_COST and not _someone_else_on(Resident.Task.BUILDER, r):
 		tasks.append(Resident.Task.BUILDER)
+	if _materials_free_for(r) >= Balance.PLOT_COST and Pressures.total_plots() < Balance.MAX_PLOTS \
+			and not _someone_else_on(Resident.Task.PLOT_BUILDER, r):
+		tasks.append(Resident.Task.PLOT_BUILDER)
 		
 	if research >= 100.0 and not has_chemicals and not _someone_else_on(Resident.Task.LAB, r):
 		tasks.append(Resident.Task.LAB)
 	if has_chemicals and not _someone_else_on(Resident.Task.SYNTHESIZER, r):
 		tasks.append(Resident.Task.SYNTHESIZER)
 	return tasks
+
+## Materials not already promised to someone else's build job tonight.
+func _materials_free_for(r: Resident) -> int:
+	var free := materials
+	if _someone_else_on(Resident.Task.BUILDER, r): free -= Balance.BED_COST
+	if _someone_else_on(Resident.Task.PLOT_BUILDER, r): free -= Balance.PLOT_COST
+	return free
 
 func _someone_else_on(task: Resident.Task, r: Resident) -> bool:
 	return residents.any(func(o): return o != r and o.task == task)
@@ -231,7 +284,16 @@ func has_guard() -> bool:
 func projected_meals() -> int:
 	var leaving := residents.filter(func(r): return r.is_present() and _is_trip(r.task)).size()
 	var mouths := present_residents().size() - leaving + 1
-	return meals + productive_gardeners() * Balance.GARDEN_YIELD - mouths * Balance.MEALS_PER_PERSON
+	return meals + _garden_total(Balance.GARDEN_YIELD) - mouths * Balance.MEALS_PER_PERSON
+
+## What the productive gardeners grow tonight, each by their own job score.
+func _garden_total(base: int) -> int:
+	var working := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
+	var plots := Pressures.open_plots()               # Healthy plots, best soil first
+	var total := 0
+	for i in mini(working.size(), plots.size()):
+		total += roundi(Social.garden_yield(working[i], base) * Pressures.plot_mult(plots[i], day))
+	return total
 
 
 # ================================================================
@@ -251,33 +313,72 @@ func _resolve_night() -> void:
 	else:
 		_roll_event()
 	
+	# 1b. Personalities (prototype): traits and stress turn into events. These come
+	#     before the work, so a rivalry, a collapse or a refusal is reported (and counts)
+	#     before the harvest numbers.
+	if not _opening_night:
+		Social.night_events()
+	
+	# 1c. Pressures (prototype): the blight may strike a plot
+	if not _opening_night:
+		Pressures.before_harvest(day)
+	
+	# 1d. Mold: stored food beyond SPOIL_FREE partly rots, so stockpiles can't grow forever
+	#     (not in winter: the cold keeps it)
+	var rotted := 0 if Pressures.is_winter(day) else ceili(maxi(meals - Balance.SPOIL_FREE, 0) * Balance.SPOIL_RATE)
+	if rotted > 0:
+		meals -= rotted
+		_event("food_rotted", {"amount": rotted, "left": meals})
+	
 	# 2. Gardens, as one combined event. Only GARDEN_PLOTS gardeners produce (C).
 	var yield_per := _garden_yield_override if _garden_yield_override >= 0 else Balance.GARDEN_YIELD
 	var gardeners := productive_gardeners()
 	if gardeners > 0:
-		meals += gardeners * yield_per
+		var grown := _garden_total(yield_per)       # Each gardener's job score changes their yield
+		meals += grown
 		# name: one of tonight's gardeners (the only one, if gardeners == 1)
 		var working := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
-		_event("garden", {"gardeners": gardeners, "amount": gardeners * yield_per, "name": working.pick_random().name})
+		_event("garden", {"gardeners": gardeners, "amount": grown, "name": working.pick_random().name})
+	# 2a. Worked plots wear out, resting ones recover (prototype)
+	var worked_names := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
+	Pressures.after_harvest(Pressures.open_plots().slice(0, gardeners), worked_names[0].name if not worked_names.is_empty() else "")
 		
 	# 2b. Research: each researcher adds a hidden random amount. A line per researcher, then how it feels.
 	var researchers := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.RESEARCHER)
 	if not researchers.is_empty():
 		var was_done := research >= 100.0
 		for r in researchers:
-			research = minf(research + randf_range(Balance.RESEARCH_MIN, Balance.RESEARCH_MAX), 100.0)
+			var gain := randf_range(Balance.RESEARCH_MIN, Balance.RESEARCH_MAX) + Social.job_score(r) * PersonalityData.RESEARCH_PER_POINT
+			research = minf(research + maxf(gain, 1.0), 100.0)
 			_event("researched", {"name": r.name})
 		_event(_research_cue(was_done))
+		if research >= 100.0:
+			for r in researchers:                    # Nothing left to research: they go idle
+				r.task = Resident.Task.IDLE
 	
 	# 2c. Builders: spend materials to build beds
 	var builders := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.BUILDER)
 	if not builders.is_empty():
 		var b = builders[0]
-		if materials >= 5:
-			materials -= 5
+		if materials >= Balance.BED_COST:
+			materials -= Balance.BED_COST
+			if Social.job_score(b) >= PersonalityData.BUILD_REFUND_SCORE:
+				materials += 1                        # A skilled builder wastes less
 			max_residents += 1
 			_event("bed_built", {"name": b.name})
 			b.task = Resident.Task.IDLE # Kick them back to idle so they don't drain materials infinitely
+	
+	# 2d. Plot builders: spend materials on a new garden plot (fresh soil)
+	var plotters := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.PLOT_BUILDER)
+	if not plotters.is_empty():
+		var p: Resident = plotters[0]
+		if materials >= Balance.PLOT_COST and Pressures.total_plots() < Balance.MAX_PLOTS:
+			materials -= Balance.PLOT_COST
+			if Social.job_score(p) >= PersonalityData.BUILD_REFUND_SCORE:
+				materials += 1                        # A skilled builder wastes less
+			Pressures.add_plot()
+			_event("plot_built", {"name": p.name, "plots": Pressures.total_plots()})
+		p.task = Resident.Task.IDLE
 	
 	# 3. Travellers coming home. is_dead here reflects earlier nights, since the disease ticks below.
 	#    B: even healthy travellers can die on the road.
@@ -294,28 +395,29 @@ func _resolve_night() -> void:
 				_event("lab_returned", {"name": r.name})
 			else:
 				# Food and materials are found separately, so foraging always pays in food
-				var new_meals := randi_range(Balance.FORAGE_MIN, Balance.FORAGE_MAX)
+				var new_meals := maxi(1, randi_range(Balance.FORAGE_MIN, Balance.FORAGE_MAX) + floori(Social.job_score(r, "forage") * PersonalityData.FORAGE_PER_POINT))
 				var new_materials := randi_range(Balance.FORAGE_MATERIALS_MIN, Balance.FORAGE_MATERIALS_MAX)
 				meals += new_meals
 				materials += new_materials
 				r.return_home()
 				_event("forager_returned", {"name": r.name, "amount": new_meals, "materials": new_materials, "food": meals})
 
-	# 3b. Hidden attributes: greedy residents take food, belligerent ones start fights,
-	#     and sometimes someone points a finger (truthfully or not)
-	if not _opening_night:
-		var thieves := _greedy_night()
-		var brawlers := _fight_night()
-		_tattle_night(thieves, brawlers)
+	# (3b. Personalities moved up to 1b, before the work)
 	_opening_night = false
 	
 	# 4. Eating. The player eats first. If what's left can't feed every resident,
 	#    pause here: the night report asks the player who goes without, then calls
-	#    resolve_ration(), which finishes the night. (No food even for the player: game over.)
+	#    resolve_ration(), which finishes the night. With nothing left at all, nobody
+	#    eats (no choice to make). Running out of food never ends the run by itself:
+	#    residents starve only after HUNGER_DEATH hungry nights in a row.
 	var mouths := present_residents().size()
-	var can_feed := (meals - Balance.MEALS_PER_PERSON) / Balance.MEALS_PER_PERSON
-	if meals >= Balance.MEALS_PER_PERSON and can_feed < mouths:
-		ration_short = mouths - maxi(can_feed, 0)
+	var can_feed := maxi(meals - Balance.MEALS_PER_PERSON, 0) / Balance.MEALS_PER_PERSON
+	if can_feed < mouths:
+		if can_feed == 0:
+			if mouths > 0: _event("no_food")
+			_finish_night(present_residents())
+			return
+		ration_short = mouths - can_feed
 		awaiting_ration = true
 		_event("ration_needed", {"count": ration_short})
 		return
@@ -332,24 +434,26 @@ func resolve_ration(unfed: Array) -> void:
 	_finish_night(unfed)
 
 func _finish_night(unfed: Array) -> void:
-	# 4. Eating (continued): everyone fed, plus the player
+	# 4. Eating (continued): someone may give their meal to a person picked to go without
+	#    (prototype), then everyone fed eats, plus the player
+	unfed = Social.share_meals(unfed)
 	var fed := present_residents().filter(func(r): return not r in unfed).size()
-	var eaten := (fed + 1) * Balance.MEALS_PER_PERSON
+	var eaten := mini((fed + 1) * Balance.MEALS_PER_PERSON, meals)   # The player goes without too if there's nothing
 	meals -= eaten
-	_event("eaten", {"amount": eaten, "left": maxi(meals, 0)})
+	if eaten > 0:
+		_event("eaten", {"amount": eaten, "left": meals})
 	
-	# 4b. Starvation: whoever went without dies. Like a fight death, they only
-	#     spread the disease if they were sick (a superspreader infects two).
-	for r in unfed:
+	# 4b. Hunger (prototype): going without adds hunger and stress; only someone
+	#     who goes HUNGER_DEATH nights in a row starves. A sick one spreads it.
+	for r in Social.feed(unfed):
 		if not r in residents: continue
+		Social.note_death(r)
 		r.is_dead = true
 		residents.erase(r)
 		_event("starved", {"name": r.name})
-		if r.is_infected:
-			var spreads := Balance.SUPERSPREADER_INFECTS if r.attribute == Resident.Attribute.SUPERSPREADER else 1
-			for i in spreads:
-				var victim := _random_healthy()
-				if victim == null: break
+		if r.is_infected:                             # A sick body infects one more person
+			var victim := _random_healthy()
+			if victim != null:
 				victim.infect()
 				_event("infected", {"name": victim.name, "from": r.name})
 
@@ -359,16 +463,18 @@ func _finish_night(unfed: Array) -> void:
 		if r.tick_disease() and not r.is_away:   # Deaths while away stay hidden until due back
 			residents.erase(r)
 			died_on_farm.append(r)
+			Social.note_death(r)
 			_event("died", {"name": r.name})
 			
-	for dead in died_on_farm:
-		var spreads := Balance.SUPERSPREADER_INFECTS if dead.attribute == Resident.Attribute.SUPERSPREADER else 1
-		for i in spreads:
-			var victim := _random_healthy()
-			if victim == null: break
+	for dead in died_on_farm:                         # Each death infects one more person
+		var victim := _random_healthy()
+		if victim != null:
 			victim.infect()
 			_event("infected", {"name": victim.name, "from": dead.name})
 			
+	# 5b. Personalities: grief, relationships, stress, trust
+	Social.after_night(unfed)
+	
 	# 6. Time on farm
 	for r in residents:
 		if r.is_present():
@@ -401,122 +507,55 @@ func _finish_night(unfed: Array) -> void:
 		
 	residents_changed.emit()
 
-	# 7. Lose checks. game_over is emitted after the report plays (see end_stage).
-	if meals < 0:
-		_lose("lost_starved", "The food ran out.")
-		return
+	# 7. Lose check: the run only ends when you're the last one left.
+	#    game_over is emitted after the report plays (see end_stage).
 	if residents.is_empty():   # Includes foragers who are away, since they may come home
 		_lose("lost_alone", "You are the last one standing.")
 		return
 
+	Pressures.winter_events(day)                       # Prototype: winter warnings
+	var guarded := has_guard() and (day == 1 or not Social.guard_dozed())   # The scripted opening night's guard stays awake
+	_visitors_tomorrow = _roll_visitors(day + 1)
+	
 	# 8. Farm full: no one can be let in, so tomorrow's door is skipped (and no one slips in)
 	if is_farm_full():
 		_skip_admission = true
 		if not has_guard(): _event("no_guard")
 		_event("farm_full")
+	
+	# 8b. Nobody on the road: no one at the door tomorrow, and no one to slip in tonight
+	elif _visitors_tomorrow == 0:
+		_skip_admission = true
+		if not guarded: _event("no_guard")
+		_event("quiet_road")
 		
-	# 9. No guard: people may slip in overnight (then tomorrow's admission is skipped)
-	elif not has_guard():
+	# 9. No guard: tomorrow's visitors may slip in overnight (then tomorrow's admission is skipped)
+	elif not guarded:
 		if randf() < Balance.NO_GUARD_ENTRY_CHANCE:
-			_forced_entry()
+			_forced_entry(_visitors_tomorrow)
 		else:
 			_event("no_guard")
 			_event("nobody_came")
 
 
+## How many people come to the door on this day. Someone always comes on the first
+## few days; after that the road empties out: fewer days with anyone at all, and
+## from LATE_VISITORS_DAY only one at a time.
+func _roll_visitors(for_day: int) -> int:
+	if for_day > Balance.SURE_VISIT_DAYS:
+		var t := clampf(float(for_day - Balance.SURE_VISIT_DAYS) / float(Balance.VISIT_FALLOFF_DAY - Balance.SURE_VISIT_DAYS), 0.0, 1.0)
+		if randf() >= lerpf(Balance.VISIT_CHANCE_START, Balance.VISIT_CHANCE_END, t):
+			return 0
+	var most := Balance.VISITORS_MAX if for_day < Balance.LATE_VISITORS_DAY else Balance.VISITORS_MAX_LATE
+	return randi_range(Balance.VISITORS_MIN, most)
+
+
 # ================================================================
-# Hidden attributes
+# Helpers
 
 func _random_healthy() -> Resident:
 	var healthy := residents.filter(func(r): return r.is_present() and not r.is_infected)
 	return null if healthy.is_empty() else healthy.pick_random()
-
-## Greedy: food goes missing. The report never says who took it.
-## Returns the residents who stole tonight (for the tattletale).
-func _greedy_night() -> Array:
-	var stolen := 0
-	var thieves := []
-	for r in residents:
-		if r.is_present() and r.attribute == Resident.Attribute.GREEDY and randf() < Balance.GREEDY_STEAL_CHANCE:
-			var take := mini(randi_range(Balance.GREEDY_STEAL_MIN, Balance.GREEDY_STEAL_MAX), maxi(meals - stolen, 0))
-			if take > 0:
-				stolen += take
-				thieves.append(r)
-	if stolen > 0:
-		meals -= stolen
-		_event("food_stolen", {"amount": stolen})
-	return thieves
-
-## Belligerent: a fight with another resident at home. If the other person survives,
-## the report names both (in random order, so it doesn't give away who started it).
-## If they die, it's clear who did it. A sick victim infects their killer, and a sick
-## superspreader victim also infects one more person.
-## Returns [attacker, victim] pairs for fights where nobody died (for the tattletale).
-func _fight_night() -> Array:
-	var survived := []
-	for attacker in residents.duplicate():
-		if not attacker.is_present() or attacker.attribute != Resident.Attribute.BELLIGERENT: continue
-		if randf() >= Balance.FIGHT_CHANCE: continue
-		
-		var others := residents.filter(func(o): return o != attacker and o.is_present())
-		if others.is_empty(): continue
-		var victim: Resident = others.pick_random()
-		
-		if randf() >= Balance.FIGHT_KILL_CHANCE:
-			var pair := [attacker.name, victim.name]
-			pair.shuffle()
-			_event("fight", {"a": pair[0], "b": pair[1]})
-			survived.append([attacker, victim])
-			continue
-			
-		victim.is_dead = true
-		residents.erase(victim)
-		_event("fight_killed", {"name": victim.name, "killer": attacker.name})
-		
-		if victim.is_infected:
-			if not attacker.is_infected:
-				attacker.infect()
-				_event("infected_by_fight", {"name": attacker.name, "from": victim.name})
-			if victim.attribute == Resident.Attribute.SUPERSPREADER:
-				var bystander := _random_healthy()
-				if bystander != null:
-					bystander.infect()
-					_event("infected_bystander", {"name": bystander.name, "from": victim.name})
-					
-	return survived
-
-## Tattletale: after a theft or a survived fight, someone may accuse someone.
-## Truthful: a bystander names the culprit. Lie: the culprit names an innocent person.
-## Either way the culprit is one of the two names, which is the player's clue.
-func _tattle_night(thieves: Array, brawlers: Array) -> void:
-	var incidents := []
-	for t in thieves:
-		incidents.append({"kind": "theft", "culprit": t, "victim": null})
-	for pair in brawlers:
-		incidents.append({"kind": "fight", "culprit": pair[0], "victim": pair[1]})
-		
-	if incidents.is_empty() or randf() >= Balance.TATTLE_CHANCE: return
-	var incident: Dictionary = incidents.pick_random()
-	
-	var culprit: Resident = incident.culprit
-	if not culprit.is_present(): return
-	var accuser: Resident
-	var accused: Resident
-	
-	if randf() < Balance.TATTLE_TRUTH_CHANCE:
-		# Someone else saw it. In a fight, the victim knows best who started it.
-		var witnesses := residents.filter(func(o): return o != culprit and o.is_present())
-		if witnesses.is_empty(): return
-		accuser = incident.victim if incident.victim != null and incident.victim.is_present() and randf() < 0.5 else witnesses.pick_random()
-		accused = culprit
-	else:
-		# The culprit points the finger elsewhere. In a fight, at the other person.
-		var innocents := residents.filter(func(o): return o != culprit and o.is_present())
-		if innocents.is_empty(): return
-		accuser = culprit
-		accused = incident.victim if incident.victim != null and incident.victim.is_present() else innocents.pick_random()
-
-	_event("tattle_" + incident.kind, {"accuser": accuser.name, "accused": accused.name})
 
 func _is_trip(task: Resident.Task) -> bool:
 	return task == Resident.Task.FORAGER or task == Resident.Task.LAB
@@ -547,10 +586,10 @@ func _roll_event() -> void:
 			"name": blamed.name,
 		})
 
-func _forced_entry() -> void:
+func _forced_entry(count: int) -> void:
 	_skip_admission = true
 	_event("no_guard")
-	for i in randi_range(Balance.VISITORS_MIN, Balance.VISITORS_MAX):
+	for i in count:
 		if is_farm_full(): break
 		var r := _make_person(maxf(Balance.NO_GUARD_INFECT_CHANCE, visitor_infect_chance()))
 		residents.append(r)
@@ -578,6 +617,41 @@ func _make_person(infect_chance: float) -> Resident:
 		r.name = fresh.pick_random()
 	_used_names.append(r.name)
 	return r
+
+## Greeting sets (v<n> in visitors.dialogue) don't repeat until every one has been heard.
+## The visitor leads with whichever of their attributes still has an unheard set; if
+## neither does, they lead with a random attribute that does and keep their first one
+## as their second (so the personality mix stays random). Once every set has been
+## heard, a new cycle starts.
+func _pick_greeting(v: Resident) -> void:
+	var open := PersonalityData.ATTRIBUTES.keys().filter(func(a): return _unheard_sets(a).size() > 0)
+	if open.is_empty():
+		_used_greetings.clear()
+		open = PersonalityData.ATTRIBUTES.keys()
+	if v.attributes[0] in open:
+		pass
+	elif v.attributes[1] in open:
+		v.attributes = [v.attributes[1], v.attributes[0]]
+	else:
+		var lead: String = open.pick_random()
+		v.attributes = [lead, v.attributes[0]]
+	v.dialogue_id = _unheard_sets(v.attributes[0]).pick_random()
+	_used_greetings.append(v.dialogue_id)
+
+func _unheard_sets(attribute: String) -> Array:
+	return PersonalityData.ATTRIBUTES[attribute].greetings.filter(func(g): return not g in _used_greetings)
+
+## Adds a line under today's day in the log.
+func log_line(text: String) -> void:
+	if event_log.is_empty() or event_log[-1].day != day:
+		event_log.append({"day": day, "lines": []})
+	event_log[-1].lines.append(text)
+
+func _log_test(r: Resident) -> void:
+	if r.refused_today():
+		log_line("%s refused to be tested." % r.name)
+	else:
+		log_line("You tested %s: %s." % [r.name, r.status_text().to_lower()])
 
 func _event(type: String, data := {}) -> void:
 	data["type"] = type

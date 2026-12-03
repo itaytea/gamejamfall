@@ -1,6 +1,6 @@
 extends Control
 ## Admission stage: visitors come to the door one at a time.
-## Test (costs a meal), Admit (free, if there's room) or Deny.
+## Test (costs TEST_COST meals), Admit (free, if there's room) or Deny.
 ## Layout follows Sprites/ADMIT SCREEN REFERENCE.png.
 
 const VISITOR_DIALOGUE: DialogueResource = preload("res://Dialogue/visitors.dialogue")
@@ -24,8 +24,19 @@ const COLOR_INCONCLUSIVE := Color(0.62, 0.45, 0.10)
 @onready var _roster_title: Label = $Roster/Title
 @onready var _roster_list: VBoxContainer = $Roster/List
 
-# Folder roster: NAME | INFECTED? | WHERE (see ResidentRows)
-const ROSTER_COLS := [52, 50, 60]
+# Folder roster: head icon (tinted by stress), then NAME | INFECTED? | WHERE (see ResidentRows)
+const ROSTER_ICON := 14         # 12px head, a pixel of air each side...
+const ROSTER_ICON_GAP := 4      # ...and a little more before the name
+const ROSTER_ROW := 13          # Rows here are a little taller than elsewhere, to fit the heads
+const ROSTER_COLS := [44, 48, 52]   # Fills the row after the icon; each column's text is centred
+const LOG_HEIGHT := 54          # The LOG tab's scrolling area
+
+# The folder: hover to peek at the residents; click to pin it open with RESIDENTS / LOG tabs
+var _pinned := false
+var _tab := "residents"
+var _tab_residents: Button
+var _tab_log: Button
+var _log_view: LogView
 
 var _visitor: Resident
 var _busy := false   # True while dialogue plays; buttons are locked
@@ -39,7 +50,13 @@ func _ready() -> void:
 	_admit_button.pressed.connect(_on_admit)
 	_deny_button.pressed.connect(_on_deny)
 	_folder.mouse_entered.connect(_show_roster)
-	_folder.mouse_exited.connect(_hide_roster)
+	_folder.mouse_exited.connect(_unpeek)
+	_folder.focus_entered.connect(_show_roster)          # Keyboard / gamepad: focus the folder to peek
+	_folder.focus_exited.connect(_unpeek)
+	_folder.pressed.connect(_toggle_pinned)              # Click (or accept) pins it open
+	for b in [_test_button, _admit_button, _deny_button]:
+		b.pressed.connect(_close_folder)
+	_build_folder_tabs()
 	_next_visitor(true)
 
 
@@ -57,8 +74,14 @@ func _next_visitor(first := false) -> void:
 	else:
 		_busy = true                                    # Lock buttons through the fade
 		_refresh()
-		await main.fade_through(_show_visitor)
+		await main.fade_through(_arrive)
 	await _say("greet")
+
+
+## The next visitor walks up while the screen is black.
+func _arrive() -> void:
+	Sfx.play("footstepstowards")
+	_show_visitor()
 
 
 func _show_visitor() -> void:
@@ -71,17 +94,30 @@ func _show_visitor() -> void:
 ## so the dialogue can use {{name}}.
 func _say(kind: String) -> void:
 	_busy = true
+	get_viewport().gui_release_focus()               # Enter / A goes to the text while they talk
 	_refresh()
 	_dialogue.voice = Sfx.VOICES_BY_TONE[_visitor.voice]   # Their own tone of voice
-	await _dialogue.play(VISITOR_DIALOGUE, "v%d_%s" % [_visitor.dialogue_id, kind], [_visitor])
+	var cue := kind if kind == "refused" else "v%d_%s" % [_visitor.dialogue_id, kind]   # Refusals share one pool
+	await _dialogue.play(VISITOR_DIALOGUE, cue, [_visitor])
 	_busy = false
 	_refresh()
+	focus_default()
+
+
+## Keyboard / gamepad: start on the first button you can press.
+func focus_default() -> void:
+	if _busy:
+		return
+	for b in [_test_button, _admit_button, _deny_button]:
+		if not b.disabled:
+			b.grab_focus()
+			return
 
 
 func _on_test() -> void:
 	if GameState.test_visitor(_visitor):
 		Sfx.play_test_result(_visitor)
-		await _say("tested")
+		await _say("refused" if _visitor.refused_today() else "tested")
 
 
 func _on_admit() -> void:
@@ -91,6 +127,7 @@ func _on_admit() -> void:
 
 func _on_deny() -> void:
 	await _say("rejected")
+	Sfx.play("footstepsaway")                           # They walk off as the screen fades
 	GameState.turn_away(_visitor)
 	_next_visitor()
 
@@ -116,24 +153,116 @@ func _refresh() -> void:
 	_deny_button.disabled = _busy
 
 
-# -- Folder roster: hover the folder to see who's on the farm --
+# -- The folder: hover to see who's on the farm; click to pin it open, with a LOG tab --
+
+func _build_folder_tabs() -> void:
+	_roster_title.hide()
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(8, 2)
+	tabs.size = Vector2(166, 14)
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 12)
+	_tab_residents = _tab_button("residents")
+	_tab_log = _tab_button("log")
+	tabs.add_child(_tab_residents)
+	tabs.add_child(_tab_log)
+	_roster.add_child(tabs)
+	_log_view = LogView.new()
+	_log_view.position = Vector2(8, 18)
+	_log_view.size = Vector2(166, LOG_HEIGHT)
+	_log_view.hide()
+	_roster.add_child(_log_view)
+
+
+func _tab_button(tab: String) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE                   # Keys switch tabs with left / right
+	b.add_theme_font_size_override("font_size", 16)
+	for s in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	b.pressed.connect(func():
+		_tab = tab
+		_show_roster())
+	return b
+
+
+func _toggle_pinned() -> void:
+	_pinned = not _pinned
+	if _pinned:
+		_show_roster()
+	else:
+		_close_folder()
+
+
+func _close_folder() -> void:
+	_pinned = false
+	_tab = "residents"
+	_hide_roster()
+
+
+## The mouse or focus left the folder: a peek closes, a pinned folder stays open.
+func _unpeek() -> void:
+	if not _pinned:
+		_hide_roster()
+
+
+func _input(event: InputEvent) -> void:
+	if not _pinned:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_close_folder()
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+		_tab = "log" if _tab == "residents" else "residents"
+		_show_roster()
+	elif event.is_action_pressed("ui_up") and _tab == "log":
+		_log_view.scroll_by(-1)
+	elif event.is_action_pressed("ui_down") and _tab == "log":
+		_log_view.scroll_by(1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
 
 func _show_roster() -> void:
+	# Tabs: the open one dark, the other faded (only clickable while pinned)
+	_tab_residents.text = "RESIDENTS %d/%d" % [GameState.residents.size(), GameState.max_residents]
+	_tab_log.text = "LOG"
+	for pair in [[_tab_residents, "residents"], [_tab_log, "log"]]:
+		var c := ResidentRows.COLOR_TEXT if _tab == pair[1] else ResidentRows.COLOR_UNKNOWN
+		for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			pair[0].add_theme_color_override(s, c)
+		pair[0].mouse_filter = Control.MOUSE_FILTER_STOP if _pinned else Control.MOUSE_FILTER_IGNORE
+	_folder.position.y = 83                    # Folder lifts a pixel while open
+	if _tab == "log":
+		_roster_list.hide()
+		_log_view.show()
+		_log_view.refresh()
+		_roster.size.y = 18 + LOG_HEIGHT + 6
+		_roster.show()
+		return
+	_log_view.hide()
+	_roster_list.show()
 	for child in _roster_list.get_children():
 		_roster_list.remove_child(child)
 		child.queue_free()
-	_roster_title.text = "RESIDENTS  %d/%d" % [GameState.residents.size(), GameState.max_residents]
-	var border := StyleBoxFlat.new()
-	border.bg_color = Color(0, 0, 0, 0)
-	border.set_border_width_all(1)
-	border.border_color = ResidentRows.COLOR_TEXT
 	for r: Resident in GameState.residents:
 		var row := Panel.new()
-		row.custom_minimum_size.y = ResidentRows.ROW_HEIGHT
+		row.custom_minimum_size.y = ROSTER_ROW
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_stylebox_override("panel", border)
+		row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # No box around each name
 		var cols := ResidentRows.columns([r.name, r.status_text(), _whereabouts(r)], ROSTER_COLS)
 		ResidentRows.color_row(cols, r)
+		for l: Label in cols.get_children():
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var icon := ResidentRows.head_icon(r, ROSTER_ICON)     # Tinted orange / red when stressed
+		var gap := Control.new()
+		gap.custom_minimum_size.x = ROSTER_ICON_GAP
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cols.add_child(icon)
+		cols.move_child(icon, 0)
+		cols.add_child(gap)
+		cols.move_child(gap, 1)
 		row.add_child(cols)
 		_roster_list.add_child(row)
 	if GameState.residents.is_empty():
@@ -144,7 +273,7 @@ func _show_roster() -> void:
 		_roster_list.add_child(l)
 	# Grow the window to fit the list
 	var rows := maxi(GameState.residents.size(), 1)
-	_roster.size.y = 18 + rows * (ResidentRows.ROW_HEIGHT + 2) + 6
+	_roster.size.y = 18 + rows * (ROSTER_ROW + 2) + 6
 	_folder.position.y = 83                    # Folder lifts a pixel while open
 	_roster.show()
 

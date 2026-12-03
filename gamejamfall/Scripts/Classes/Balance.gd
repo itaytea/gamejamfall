@@ -19,37 +19,53 @@ const DIALOGUE_SET_WEIGHTS := [
 	1.0,                                          # v18 yoohoo
 	1.0,                                          # v19 hey <3
 	1.0,                                          # v20 TREBLE TROUBLE
-	0.01,                                         # v21 ultra rare (0.01): two dads
+	0.1,                                         # v21  two dads
 	1.0,                                          # v22 survivor
 ]
 
 #
 const FORAGE_DAYS := 2
-const GARDEN_YIELD := 3
+const GARDEN_YIELD := 4                         # meals per gardener (x soil). Was 3: food was too tight
 const POOR_HARVEST_YIELD := 2
 const FORAGE_MIN := 3                         # meals a forager brings back
 const FORAGE_MAX := 4
 const FORAGE_MATERIALS_MIN := 1               # materials found on top of the meals
 const FORAGE_MATERIALS_MAX := 2
-const GARDEN_PLOTS := 2                      # C: only this many gardeners produce food; extras do nothing
+const SPOIL_FREE := 8                        # Stored meals that keep...
+const SPOIL_RATE := 0.25                     # ...and this share of anything above that rots each night (0 = off)
+const GARDEN_PLOTS := 2                      # Plots at the start of a run...
+const PLOT_COST := 5                         # ...a builder can add one for this many materials...
+const MAX_PLOTS := 5                         # ...up to this many
+const BED_COST := 5                      # C: only this many gardeners produce food; extras do nothing
 const ROAD_INFECT_CHANCE := 0.2             # foragers can catch it on the road (the player isn't told)
 const FORAGE_DEATH_CHANCE := 0.25            # B: chance a forager dies on the road (they never come back)
 
 #disease parameters
 const DISEASE_DAYS := 3
 const VISITOR_INFECT_CHANCE := 0.5
-const VISITOR_INFECT_CHANCE_PER_DAY := 0.01   # D: visitors get sicker as the outbreak spreads (capped by INFECT_CHANCE_CAP)
+const VISITOR_INFECT_CHANCE_PER_DAY := 0.01        # visitors get sicker each day until INFECT_RAMP_DAY...
+const VISITOR_INFECT_CHANCE_PER_DAY_LATE := 0.02   # ...and faster after it (capped by INFECT_CHANCE_CAP)
+const INFECT_RAMP_DAY := 10
 const NO_GUARD_INFECT_CHANCE := 0.7
 const NO_GUARD_ENTRY_CHANCE := 0.5             # with no guard, chance strangers get in that night
-const TEST_FAIL_CHANCE := 0.12              # A: a test can come back inconclusive (meal still spent)
-const TEST_FALSE_NEGATIVE_CHANCE := 0.2      # A: an infected person can wrongly test Clear (the player isn't told)
+const TEST_FAIL_CHANCE := 0.05              # A: a test can come back inconclusive (meals still spent)
+const TEST_FALSE_NEGATIVE_CHANCE := 0.05     # A: an infected person can wrongly test Clear (the player isn't told)
 
 
-const TEST_COST := 1
+const TEST_COST := 2                         # Tests are reliable now, so they cost more
 const EXILE_COST := 1
 const MEALS_PER_PERSON := 1
+const START_MEALS := 5                       # Food at the start of a run (before the scripted first night)
+
+#visitors: the door gets quieter as the outbreak goes on
 const VISITORS_MIN := 1
-const VISITORS_MAX := 2
+const VISITORS_MAX := 2                      # Up to this many on a busy day early on...
+const VISITORS_MAX_LATE := 1                 # ...and only one at a time from LATE_VISITORS_DAY
+const LATE_VISITORS_DAY := 10
+const SURE_VISIT_DAYS := 3                   # Someone always comes on days 2..this
+const VISIT_CHANCE_START := 0.8              # Chance anyone comes at all, right after SURE_VISIT_DAYS...
+const VISIT_CHANCE_END := 0.2                # ...falling steadily to this by VISIT_FALLOFF_DAY
+const VISIT_FALLOFF_DAY := 30
 const INFECT_CHANCE_CAP := 0.9
 const EVENT_CHANCE := 0.15                   # chance of a random event (poor harvest) each night
 
@@ -59,17 +75,6 @@ const RESEARCH_MAX := 8.0
 const LAB_DAYS := 4                          # trip to the old EPA building, there and back
 const LAB_DEATH_CHANCE := 0.25               # chance the lab-goer dies on the road (plus road infection, like foragers)
 const SYNTH_NIGHTS := 3                      # nights in a row one person must synthesize (and survive) to win
-
-#hidden attributes (the player is never told who has one)
-const ATTRIBUTE_CHANCE := 0.4                # chance a new person has one (about 2-3 on a full farm)
-const GREEDY_STEAL_CHANCE := 0.35            # per night at home: greedy resident takes food
-const GREEDY_STEAL_MIN := 1
-const GREEDY_STEAL_MAX := 2
-const FIGHT_CHANCE := 0.15                   # per night at home: belligerent resident starts a fight
-const FIGHT_KILL_CHANCE := 0.3               # chance a fight kills the other person
-const SUPERSPREADER_INFECTS := 2             # people a superspreader infects when they die
-const TATTLE_CHANCE := 0.35                  # on a night with a theft or a survived fight: someone points a finger
-const TATTLE_TRUTH_CHANCE := 0.5             # true = a bystander accuses the culprit; false = the culprit accuses someone innocent
 
 
 ## Picks a visitor dialogue set at random, using DIALOGUE_SET_WEIGHTS.

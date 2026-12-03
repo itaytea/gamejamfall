@@ -16,11 +16,14 @@ const SOUNDS := {
 	"voice_low": preload("res://Music/SFX/lowspeak.mp3"),
 	"voice_medium": preload("res://Music/SFX/mediumspeak.mp3"),
 	"voice_high": preload("res://Music/SFX/highspeak.mp3"),
+	"footstepstowards": preload("res://Music/SFX/footstepstowards.mp3"),
+	"footstepsaway": preload("res://Music/SFX/footstepsaway.mp3"),
 }
 ## A resident's Resident.voice (0, 1, 2) -> their blip sound
 const VOICES_BY_TONE := ["voice_low", "voice_medium", "voice_high"]
 const VOLUME_DB := {           # Per-sound volume; anything missing is 0 dB
 	"click": -4.0,
+	"testpos": -5.0,
 }
 const CLICK_PITCH_JITTER := 0.04   # Clicks vary a little so repeats don't sound robotic
 const VOICES := 8                  # How many sounds can play at once
@@ -35,6 +38,7 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	get_tree().node_added.connect(_on_node_added)
+	_hook_existing.call_deferred(get_tree().root)   # Buttons that were already there (the first scene)
 
 
 func play(sound: String, pitch := 1.0) -> void:
@@ -48,6 +52,9 @@ func play(sound: String, pitch := 1.0) -> void:
 
 ## After a test: the sound for the result it just gave.
 func play_test_result(r: Resident) -> void:
+	if r.refused_today():
+		play("testinc")                                 # Paranoid prototype: refused, no result
+		return
 	match r.known_status:
 		Resident.Status.POSITIVE: play("testpos")
 		Resident.Status.NEGATIVE: play("testneg")
@@ -59,8 +66,14 @@ func click() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton:
+	if node is BaseButton and not node.pressed.is_connected(_on_button_pressed):
 		node.pressed.connect(_on_button_pressed.bind(node))
+
+
+func _hook_existing(node: Node) -> void:
+	_on_node_added(node)
+	for child in node.get_children():
+		_hook_existing(child)
 
 
 func _on_button_pressed(button: BaseButton) -> void:
