@@ -85,7 +85,7 @@
 {{name}}: Just letting in anyone from anywhere enter your house...
 {{name}}: God bless your soul. I could never be this trusting.
 {{name}}: That being said, I could be of use. And I know it's a bit hypocritical. But I will prove myself.
-{{name}}: For better and for worse I have a talent as far as reading people goes. Who's good and who's not. 
+{{name}}: For better and for worse I have a talent as far as reading people goes. Who's good and who's not.
 {{name}}: Consider this. I can help. If you have a free bed and if I'm kept fed.
 => END
 
@@ -159,11 +159,11 @@
 #-- v27  (evil eye)
 
 ~ v27_greet
-{{name}}: I've been watching your farm... And not in a creepy way, I promise! 
-{{name}}: You have the best setup, they say. A house to envy. 
+{{name}}: I've been watching your farm... And not in a creepy way, I promise!
+{{name}}: You have the best setup, they say. A house to envy.
 {{name}}: But envy is a doubled edge sword no? It gets people talking, and you don't want the wrong people talking.
-{{name}}: What do you say, boss, can I join the troupe? I know who's talking. Can shut off any evil eye, if you get what I'm getting at.  
-{{name}}: Besides, I will be fairly low maintenance. Trying to stay SNATCHED. 
+{{name}}: What do you say, boss, can I join the troupe? I know who's talking. Can shut off any evil eye, if you get what I'm getting at.
+{{name}}: Besides, I will be fairly low maintenance. Trying to stay SNATCHED.
 => END
 
 ~ v27_tested
@@ -201,7 +201,7 @@
 ~ v1_greet
 {{name}}: Everyone is dead. Everyone is dead!
 {{name}}: The world has turned lawless. HAHA. Some say we had it coming. There's some truth in that, no?
-{{name}}: Will you let me in? Nowhere left to go. 
+{{name}}: Will you let me in? Nowhere left to go.
 => END
 
 ~ v1_tested
@@ -235,8 +235,8 @@
 ~ v28_greet
 {{name}}: Hey man! Do you remember me? {{name}}? We go way back?
 {{name}}: No? Dude...
-{{name}}: I'm totally hurt... 
-{{name}}: Listen man, since everything went crazy I've been trying to find my family. And I would appreciate a place to crash for a bit. 
+{{name}}: I'm totally hurt...
+{{name}}: Listen man, since everything went crazy I've been trying to find my family. And I would appreciate a place to crash for a bit.
 {{name}}: *you notice a bleeding wound on {{name}}'s hand, wrapped with a gauze*
 {{name}}: What's that? The wound? Don't worry about it.
 => END
@@ -260,7 +260,7 @@
 {{name}}: College education, stable job, credit score, nice house, nice wife, nice kids
 {{name}}: Picket fence, green grass, nice TV set, Disneyland every two years.
 {{name}}: It’s all gone, I didn’t care for it anyway.
-{{name}}: Always wondered what it’s like to live like the pilgrims. 
+{{name}}: Always wondered what it’s like to live like the pilgrims.
 {{name}}: Though, I miss my TV a lot. And I mourn Disneyland. And fast food and large meals...
 => END
 
@@ -275,9 +275,9 @@
 #-- v29  (collection)
 
 ~ v29_greet
-{{name}}: Oh boy, what a shame. Feels like humanity was cut short. 
-{{name}}: It's been exhausting carrying my collection around. Wish I had somewhere permanent for it. 
-{{name}}: I lost some football cards. Jeez, I almost lost it all. 
+{{name}}: Oh boy, what a shame. Feels like humanity was cut short.
+{{name}}: It's been exhausting carrying my collection around. Wish I had somewhere permanent for it.
+{{name}}: I lost some football cards. Jeez, I almost lost it all.
 {{name}}: I got some pokemon cards, magic, my little pony. xbox 360, sega genesis, super nintendo, ps vita.
 {{name}}: Name an album, I got it... CD, Vinyl, tape...
 {{name}}: Dude. I got everything. Let me stay here and I might let you look at some of my goodies.
@@ -288,7 +288,42 @@
 => END
 
 ~ v29_rejected
-{{name}}: *{{name}} walks away, dragging a large duffle bag full of miscellaneous items* 
+{{name}}: *{{name}} walks away, dragging a large duffle bag full of miscellaneous items*
+=> END
+
+#-- v30  (quickstop)
+
+~ v30_greet
+{{name}}: Uh, I see you got yourself some situation here.
+{{name}}: Let's make a deal. I give you 50 rolls of duct tape. 32 quickstop plastic bags. I got a shopping cart, with the kiddie seat. That's what I'm willing to give away. 
+{{name}}: In return, could I get a bed? A meal a day is all I need. If you REALLY want, I could give you this broomstick I found
+=> END
+
+~ v30_tested
+{{name}}: Lemme put my stuff aside.
+=> END
+
+~ v30_rejected
+{{name}}: *{{name}} turns away, rolling their shopping cart*
+=> END
+
+#-- v31  (no fridge)
+
+~ v31_greet
+{{name}}: Hey man, can I be so vulnerable with you right now?
+{{name}}: I thought this day would come. Where law and order are no more and it's every man for himself.
+{{name}}: So I prepared. Every week when going grocery shopping I would buy extra stuff.
+{{name}}: Extra meat, extra produce, extra cheese and milk. I would stash it away in my bunker.
+{{name}}: See the thing is, no one told I was supposed to refrigerate those... So I lost it all. 
+{{name}}: And my bunker STINKS! So I am in need for a new place.
+=> END
+
+~ v31_tested
+{{name}}: Don't mind the smell!
+=> END
+
+~ v31_rejected
+{{name}}: See ya!
 => END
 
 
@@ -315,11 +350,12 @@
 {{name}}: On we go…
 => END
 
-#-- v3
+#-- v3  (the stars)
 
 ~ v3_greet
 {{name}}: I've been traveling for days, feels like walking in circles
 {{name}}: Would you be so kind as to let me in?
+{{name}}: I won't be a nuisance, I promise.{{name}}
 => END
 
 ~ v3_tested
@@ -331,7 +367,7 @@
 {{name}}: Perhaps the stars will guide me tonight
 => END
 
-#-- v17  (rare (0.25): silent)
+#-- v17  (silent)
 
 ~ v17_greet
 {{name}}: …
@@ -345,6 +381,22 @@
 
 ~ v17_rejected
 {{name}}: .
+=> END
+
+#-- v32  (loner)
+
+~ v32_greet
+{{name}}: Hey look, I know it's a lot to ask. But I am in need of a place to sleep.
+{{name}}:  And to be honest, I don't really know anyone...
+{{name}}: But I can be handy.
+=> END
+
+~ v32_tested
+{{name}}: Okay.
+=> END
+
+~ v32_rejected
+{{name}}: I appreciate it. Good luck.
 => END
 
 
@@ -370,6 +422,56 @@
 
 ~ v6_rejected
 {{name}}: You’re bugging, massive L
+=> END
+
+#-- v33  (rude)
+
+~ v33_greet
+{{name}}: Open the door! Are you deaf? I've been knocking for a while.
+{{name}}: Urgh, you would think people like you would wake up!
+{{name}}: You could make up for it by letting me in. I need a bed, I need some food. 
+{{name}}: Not much to ask isn't it?
+=> END
+
+~ v33_tested
+{{name}}: You cannot be serious...
+=> END
+
+~ v33_rejected
+{{name}}: What's wrong with you.
+=> END
+
+#-- v34  (four walls)
+
+~ v34_greet
+{{name}}: Let me in. That's not really a question.
+{{name}}: You've got four walls, and a roof. What a privilege! 
+{{name}}: Are you gonna let someone get torn apart? Eaten alive? Just because you don't feel comfortable? 
+{{name}}: Well guess what? Getting eaten by fungus ain't comfortable either!
+=> END
+
+~ v34_tested
+{{name}}: ...
+=> END
+
+~ v34_rejected
+{{name}}: Fuck. You.
+=> END
+
+#-- v35  (open. the. door.)
+
+~ v35_greet
+{{name}}: Hey, mind if I stay here for a bit?
+{{name}}: ...
+{{name}}: Look, don't play games with me. Open the door. 
+=> END
+
+~ v35_tested
+{{name}}: You better let me in after that.
+=> END
+
+~ v35_rejected
+{{name}}: I hope you get what you deserve, asshole.
 => END
 
 
@@ -412,12 +514,31 @@
 {{name}}: Big mistake, you’d be pressed to find someone who knows as much as I do
 => END
 
+#-- v36  (wikipedia)
+
+~ v36_greet
+{{name}}: Do not shoot! Do noooot shooot!
+{{name}}: *you see them waving their arms around*
+{{name}}: Sorry, hehe. You never know who is armed and who isn't armed hehe.
+{{name}}: I don't have college education or anything, hehe. But I've read like all of wikipedia once or twice.
+{{name}}: Bet you don't got wifi in there? hehe. Shows the importance of physical media. 
+{{name}}: Well anyways, I am looking for a place to rest. hehe. 
+=> END
+
+~ v36_tested
+{{name}}: Those are not that accurate, hehe. 
+=> END
+
+~ v36_rejected
+{{name}}: hehe
+=> END
+
 
 # ============================================================
 # SCHEMER  (Selfish + Intelligent)
 # ============================================================
 
-#-- v21  (ultra rare (0.01): two dads)
+#-- v21  (two dads)
 
 ~ v21_greet
 {{name}}: Nice little house you got there.
