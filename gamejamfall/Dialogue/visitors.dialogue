@@ -295,7 +295,7 @@
 
 ~ v30_greet
 {{name}}: Uh, I see you got yourself some situation here.
-{{name}}: Let's make a deal. I give you 50 rolls of duct tape. 32 quickstop plastic bags. I got a shopping cart, with the kiddie seat. That's what I'm willing to give away. 
+{{name}}: Let's make a deal. I give you 50 rolls of duct tape. 32 quickstop plastic bags. I got a shopping cart, with the kiddie seat. That's what I'm willing to give away.
 {{name}}: In return, could I get a bed? A meal a day is all I need. If you REALLY want, I could give you this broomstick I found
 => END
 
@@ -314,7 +314,7 @@
 {{name}}: I thought this day would come. Where law and order are no more and it's every man for himself.
 {{name}}: So I prepared. Every week when going grocery shopping I would buy extra stuff.
 {{name}}: Extra meat, extra produce, extra cheese and milk. I would stash it away in my bunker.
-{{name}}: See the thing is, no one told I was supposed to refrigerate those... So I lost it all. 
+{{name}}: See the thing is, no one told I was supposed to refrigerate those... So I lost it all.
 {{name}}: And my bunker STINKS! So I am in need for a new place.
 => END
 
@@ -387,7 +387,7 @@
 
 ~ v32_greet
 {{name}}: Hey look, I know it's a lot to ask. But I am in need of a place to sleep.
-{{name}}:  And to be honest, I don't really know anyone...
+{{name}}: And to be honest, I don't really know anyone...
 {{name}}: But I can be handy.
 => END
 
@@ -429,7 +429,7 @@
 ~ v33_greet
 {{name}}: Open the door! Are you deaf? I've been knocking for a while.
 {{name}}: Urgh, you would think people like you would wake up!
-{{name}}: You could make up for it by letting me in. I need a bed, I need some food. 
+{{name}}: You could make up for it by letting me in. I need a bed, I need some food.
 {{name}}: Not much to ask isn't it?
 => END
 
@@ -445,8 +445,8 @@
 
 ~ v34_greet
 {{name}}: Let me in. That's not really a question.
-{{name}}: You've got four walls, and a roof. What a privilege! 
-{{name}}: Are you gonna let someone get torn apart? Eaten alive? Just because you don't feel comfortable? 
+{{name}}: You've got four walls, and a roof. What a privilege!
+{{name}}: Are you gonna let someone get torn apart? Eaten alive? Just because you don't feel comfortable?
 {{name}}: Well guess what? Getting eaten by fungus ain't comfortable either!
 => END
 
@@ -463,7 +463,7 @@
 ~ v35_greet
 {{name}}: Hey, mind if I stay here for a bit?
 {{name}}: ...
-{{name}}: Look, don't play games with me. Open the door. 
+{{name}}: Look, don't play games with me. Open the door.
 => END
 
 ~ v35_tested
@@ -521,16 +521,51 @@
 {{name}}: *you see them waving their arms around*
 {{name}}: Sorry, hehe. You never know who is armed and who isn't armed hehe.
 {{name}}: I don't have college education or anything, hehe. But I've read like all of wikipedia once or twice.
-{{name}}: Bet you don't got wifi in there? hehe. Shows the importance of physical media. 
-{{name}}: Well anyways, I am looking for a place to rest. hehe. 
+{{name}}: Bet you don't got wifi in there? hehe. Shows the importance of physical media.
+{{name}}: Well anyways, I am looking for a place to rest. hehe.
 => END
 
 ~ v36_tested
-{{name}}: Those are not that accurate, hehe. 
+{{name}}: Those are not that accurate, hehe.
 => END
 
 ~ v36_rejected
 {{name}}: hehe
+=> END
+
+#-- v37  (documents)
+
+~ v37_greet
+{{name}}: listen, In this very folder I got my birth certificate, social security, passport, vaccination record, chart from the last 10 years.
+{{name}}: Skim through it, make whatever considerations you wanna make. Please consider me as candidate for a bed.
+=> END
+
+~ v37_tested
+{{name}}: Better add this to my chart!
+=> END
+
+~ v37_rejected
+{{name}}: You sure? I got a clean record.
+=> END
+
+#-- v40  (constitution)
+
+~ v40_greet
+{{name}}: Good morning good sir... or ma'am... or whatever... never know these days
+{{name}}: Gwahahah
+{{name}}: Heard that you're offering beds. Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head? 
+{{name}}: This means not letting me in would be, in layman's terms, unconstitutional. 
+{{name}}: Now, please refer United States V. New York. A foundational case that set a very important precedent in American law.  
+{{name}}: Doing unconstitutional things, is, in fact, illegal. Please consider that.
+=> END
+
+~ v40_tested
+{{name}}: According to the 58th article of the deceleration of independence. I am not to undergo any medical exam.
+{{name}}: But since you insist upon treading on me, I see that you have no choice.
+=> END
+
+~ v40_rejected
+{{name}}: I will escalate this to the supreme court... When it's back.
 => END
 
 
@@ -559,20 +594,56 @@
 {{name}}: You wouldn’t know talent if it was shoved down your throat with a silver spoon….
 => END
 
-#-- v0
+#-- v38  (sinister laugh)
 
-~ v0_greet
-{{name}}: I wandered aimlessly trying to find some form of shelter.
-{{name}}: Will you please let me stay? I have nowhere else to go, and… well…
-{{name}}: I will help you as best I can.
+~ v38_greet
+{{name}}: mwahahah
 => END
 
-~ v0_tested
-{{name}}: Well, if you insist…
+~ v38_tested
+{{name}}: hehehehe
 => END
 
-~ v0_rejected
-{{name}}: How could you do this to someone?
+~ v38_rejected
+{{name}}: heeheh
+=> END
+
+#-- v39  (RESPECT BRO)
+
+~ v39_greet
+{{name}}: Yo. Have you been seeing this? CRAZY shit is going on outside right now. Man, how are you doing? Some rough times.
+{{name}}: I respect what you got here. And I see the vision. 
+{{name}}: You're not like those chicken, who must have lost all common sense once they got a whif of the rot.
+{{name}}: No no no, you're smart. And I can respect that. I think we'll be a good match. 
+{{name}}: Let's just say, I bring opportunity to the table. All I ask in return is to be a guest at your house. 
+=> END
+
+~ v39_tested
+{{name}}: Straight to business!
+=> END
+
+~ v39_rejected
+{{name}}: My bad, didn't realize you're FUCKING STUPID.
+=> END
+
+#-- v41  (forgetful )
+
+~ v41_greet
+{{name}}: Hello... sorry to bother you. It's just that I heard on the TV it's better to stay in.
+{{name}}: And well... I don't have anywhere to stay.
+{{name}}: Where am I from? Shit, I came all the way from Seattle, shit man, what a long walk. 
+{{name}}: Seattle is completely off grid, and there absolutely no way to get any information. Scary shit.
+{{name}}: Shit, I am just trying to stay here until we can get more info.
+{{name}}: I can't stand to be so far away from home. Oh beautiful Oregon. 
+=> END
+
+~ v41_tested
+{{name}}: Last I tested it showed two lines...
+{{name}}: No... one line... Or it was kinda smudged, maybe.
+=> END
+
+~ v41_rejected
+{{name}}: Shit man...
 => END
 
 
@@ -609,6 +680,22 @@
 
 ~ v19_rejected
 {{name}}: Call me <3
+=> END
+
+#-- v42  (good company)
+
+~ v42_greet
+{{name}}: How are you holding up baby?
+{{name}}: You're not much of a talker, are you? That's fine.
+{{name}}: I can be good company. I imagine it's stressful in times like this.
+=> END
+
+~ v42_tested
+{{name}}: Okayy.
+=> END
+
+~ v42_rejected
+{{name}}: Did your mom give you up? Your daddy didn't love you.
 => END
 
 
