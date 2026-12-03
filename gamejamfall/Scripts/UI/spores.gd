@@ -6,6 +6,7 @@ extends Control
 const BASE_COUNT := 5            # Spores with nobody infected
 const PER_INFECTED := 6          # Extra spores per infected resident
 const MAX_COUNT := 40
+const DREAD_COUNT := 12          # Extra spores at full dread (GameState.dread())
 const COLOR := Color(0.36, 0.44, 0.3)
 const MAX_ALPHA := 0.8
 const LIFETIME := Vector2(5.0, 10.0)   # Seconds each spore lives (min, max)
@@ -22,7 +23,7 @@ func _ready() -> void:
 func _target_count() -> int:
 	var infected := GameState.present_residents().filter(
 		func(r): return r.known_status == Resident.Status.POSITIVE).size()
-	return mini(BASE_COUNT + PER_INFECTED * infected, MAX_COUNT)
+	return mini(BASE_COUNT + PER_INFECTED * infected + roundi(DREAD_COUNT * GameState.dread()), MAX_COUNT)
 
 
 func _new_spore(age := 0.0) -> Dictionary:

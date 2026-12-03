@@ -48,12 +48,9 @@ func refresh() -> void:
 
 
 ## One day: "Day x:" in grey on the same line as its first event, the rest below.
+## Every name gets that person's little head icon to its left.
 func _day_block(entry: Dictionary, width: int) -> RichTextLabel:
-	var lines: Array[String] = []
-	for text: String in entry.lines:
-		lines.append(text.replace("[", "[lb]"))          # Show any [ as-is, not as a tag
 	var t := RichTextLabel.new()
-	t.bbcode_enabled = true
 	t.fit_content = true
 	t.scroll_active = false
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -62,8 +59,40 @@ func _day_block(entry: Dictionary, width: int) -> RichTextLabel:
 	t.add_theme_font_size_override("normal_font_size", 8)
 	t.add_theme_color_override("default_color", COLOR_TEXT)
 	t.add_theme_constant_override("line_separation", 1)
-	t.text = "[color=#%s]Day %d:[/color] %s" % [COLOR_DAY.to_html(false), entry.day, "\n".join(lines)]
+	t.push_color(COLOR_DAY)
+	t.add_text("Day %d: " % entry.day)
+	t.pop()
+	var names := _names_regex()
+	for i in entry.lines.size():
+		if i > 0:
+			t.add_text("\n")
+		_add_line(t, entry.lines[i], names)
 	return t
+
+
+## Adds one line, with a head icon before each name it mentions.
+func _add_line(t: RichTextLabel, text: String, names: RegEx) -> void:
+	var at := 0
+	if names:
+		for m in names.search_all(text):
+			var who: Resident = GameState.people_by_name.get(m.get_string(), null)
+			t.add_text(text.substr(at, m.get_start() - at))
+			if who:
+				t.add_image(HeadIcon.for_resident(who))
+				t.add_text(" ")
+			t.add_text(m.get_string())
+			at = m.get_end()
+	t.add_text(text.substr(at))
+
+
+## Matches any name met this run as a whole word (longest first, so "Anabel" beats "Ana").
+func _names_regex() -> RegEx:
+	var names: Array = GameState.people_by_name.keys()
+	if names.is_empty():
+		return null
+	names.sort_custom(func(a: String, b: String): return a.length() > b.length())
+	var escaped := names.map(func(n: String): return n.replace("\\", "\\\\").replace(".", "\\.").replace("(", "\\(").replace(")", "\\)"))
+	return RegEx.create_from_string("\\b(%s)\\b" % "|".join(PackedStringArray(escaped)))
 
 
 ## Keyboard / gamepad scrolling (the owner calls this for ui_up / ui_down).

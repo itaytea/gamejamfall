@@ -16,9 +16,11 @@ const TIP_AFTER := {
 }
 const TASK_NAMES: Dictionary = preload("res://Scripts/command.gd").TASK_NAMES
 
-# Ration rows: NAME | INFECTED? | TONIGHT (see ResidentRows for the colours)
-const ROW_COLS := [58, 50, 50]
+# Ration rows: the same rows as the folder at the door (ResidentRows.roster_columns),
+# with TONIGHT as the third column. Picked people turn red.
 const COLOR_CHOSEN := Color(0.62, 0.16, 0.14)
+const RATION_MAX_ROWS := 6          # More people than this scroll
+const HIGHLIGHT := Color(0.14, 0.12, 0.12, 0.14)   # Faint box under the row the mouse is on
 
 @onready var _title: Label = $Box/Title
 @onready var _dialogue: Control = $Box/DialogueBox
@@ -29,6 +31,7 @@ const COLOR_CHOSEN := Color(0.62, 0.16, 0.14)
 @onready var _ration_confirm: Button = $Ration/Confirm
 
 var _unfed: Array = []
+var _ration_scroll := ScrollContainer.new()
 signal _ration_chosen
 
 
@@ -36,6 +39,23 @@ func _ready() -> void:
 	_title.text = "NIGHT %d" % GameState.day
 	_ration.hide()
 	_ration_confirm.pressed.connect(_on_ration_confirm)
+	# The list scrolls if there are more people than fit
+	_ration_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_ration_scroll.follow_focus = true
+	_ration_scroll.position = _ration_list.position
+	_ration_scroll.size.x = _ration_list.size.x
+	var bar := _ration_scroll.get_v_scroll_bar()      # The same thin scrollbar as the log
+	bar.custom_minimum_size.x = 3
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = Color(ResidentRows.COLOR_TEXT, 0.55)
+	for st in ["scroll", "scroll_focus"]:
+		bar.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	for st in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(st, grab)
+	_ration.add_child(_ration_scroll)
+	_ration_list.reparent(_ration_scroll, false)
+	_ration_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ration_list.add_theme_constant_override("separation", ResidentRows.ROSTER_GAP)
 	_play_report()
 
 
@@ -75,6 +95,7 @@ func _choose_unfed() -> void:
 		child.queue_free()
 	for r in GameState.present_residents():
 		_ration_list.add_child(_ration_row(r))
+	_fit_ration(_ration_list.get_child_count())
 	_refresh_ration()
 	_box.hide()
 	_ration.show()
@@ -92,13 +113,31 @@ func focus_default() -> void:
 		_ration_list.get_child(0).grab_focus()
 
 
-## One toggle button per resident, with three label columns inside it:
+## The window grows to fit the list (up to RATION_MAX_ROWS rows, then it scrolls), with
+## CONFIRM under it, and stays centred on the screen.
+func _fit_ration(rows: int) -> void:
+	var shown := clampi(rows, 1, RATION_MAX_ROWS)
+	var list_h := shown * (ResidentRows.ROSTER_ROW + ResidentRows.ROSTER_GAP) - ResidentRows.ROSTER_GAP
+	_ration_scroll.size.y = list_h
+	_ration_confirm.position.y = _ration_scroll.position.y + list_h + 2
+	_ration.size.y = _ration_confirm.position.y + _ration_confirm.size.y + 4
+	_ration.position.y = roundi((get_viewport_rect().size.y - _ration.size.y) / 2.0)
+
+
+## One toggle button per resident, looking just like a row of the folder at the door:
 ## name, what the player knows about their infection, and what they're doing tonight.
 func _ration_row(r: Resident) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
-	b.custom_minimum_size.y = ResidentRows.ROW_HEIGHT
-	b.add_child(ResidentRows.columns([r.name, r.status_text(), _tonight_text(r)], ROW_COLS))
+	b.custom_minimum_size.y = ResidentRows.ROSTER_ROW
+	var plain := StyleBoxEmpty.new()                   # No box, like the folder...
+	var lit := StyleBoxFlat.new()                      # ...just a faint one under the mouse (Nav outlines keyboard focus)
+	lit.bg_color = HIGHLIGHT
+	for s in ["normal", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(s, plain)
+	for s in ["hover", "hover_pressed"]:
+		b.add_theme_stylebox_override(s, lit)
+	b.add_child(ResidentRows.roster_columns(r, _tonight_text(r)))
 	_color_row(b, r)
 	b.toggled.connect(_on_ration_toggled.bind(r, b))
 	return b

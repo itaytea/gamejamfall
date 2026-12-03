@@ -32,6 +32,13 @@ func _ready() -> void:
 	GameState.stage_changed.connect(_on_stage_changed)
 	GameState.game_over.connect(_on_game_over)
 	GameState.game_won.connect(_on_game_won)
+	# Dread (late in a run): the screen drains of colour and the edges close in
+	var dread_layer := CanvasLayer.new()
+	dread_layer.layer = 5                       # Above the game, below the static (6) and fades (10)
+	var dread_overlay := ColorRect.new()
+	dread_overlay.set_script(preload("res://Scripts/UI/dread_overlay.gd"))
+	dread_layer.add_child(dread_overlay)
+	add_child(dread_layer)
 	_fade.color.a = 1.0          # Start black, fade in to the first scene
 	Tutorial.runs_started += 1   # From the second run on, no intro and no tips
 	GameState.start_new_run()

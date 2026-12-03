@@ -490,6 +490,17 @@ if amount > 0
 % Ever since {{other}} went away, you notice that {{name}} has been looking weak
 => END
 
+~ closing_in
+% {{name}} says the walls feel closer every morning.
+% {{name}} swears the woods have crept up to the fence.
+% {{name}} asked if anyone else hears the trees at night.
+% {{name}} says there's nobody left out there. Nobody coming.
+% {{name}} stopped counting the days. "What's the point?"
+% {{name}} says even the sky looks smaller now.
+% {{name}} sat by the fence all night, staring at nothing.
+% {{name}} says the whole world shrank down to this farm.
+=> END
+
 ~ went_hungry
 % {{names}} went to bed hungry.
 => END

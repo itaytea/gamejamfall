@@ -49,6 +49,7 @@ var _used_greetings: Array[int] = [] # Greeting sets (v<n>) heard at the door th
 ## Everything that happened this run, as the player saw it: [{day, lines}], oldest first.
 ## Night report lines are added by the report as they're shown; door and day decisions here.
 var event_log: Array = []
+var people_by_name := {}             # name -> Resident, for everyone met this run (the log shows their faces)
 var _opening_night := false           # The run's first night: no random event, no thefts or fights
 var max_residents: int = 5
 
@@ -64,6 +65,7 @@ func start_new_run() -> void:
 	_used_names.clear()
 	_used_greetings.clear()
 	event_log.clear()
+	people_by_name.clear()
 	events.clear()
 	is_over = false
 	lose_reason = ""
@@ -229,6 +231,13 @@ func build_bed() -> void:
 	residents_changed.emit()
 # ================================================================
 # Helpers for UI
+
+## How heavy the atmosphere is today, 0..1 (see Balance.DREAD_*). It eases in slowly:
+## barely there for the first few days after DREAD_START_DAY, then builds faster.
+func dread() -> float:
+	var t := clampf(float(day - Balance.DREAD_START_DAY) / (Balance.DREAD_FULL_DAY - Balance.DREAD_START_DAY), 0.0, 1.0)
+	return t * t
+
 
 func present_residents() -> Array:
 	return residents.filter(func(r): return r.is_present())
@@ -616,6 +625,7 @@ func _make_person(infect_chance: float) -> Resident:
 	if not fresh.is_empty():
 		r.name = fresh.pick_random()
 	_used_names.append(r.name)
+	people_by_name[r.name] = r
 	return r
 
 ## Greeting sets (v<n> in visitors.dialogue) don't repeat until every one has been heard.

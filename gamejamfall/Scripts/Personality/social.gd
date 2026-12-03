@@ -131,6 +131,10 @@ func night_events() -> void:
 			low.sort_custom(func(a, b): return rel(r, a) > rel(r, b))
 			if not low.is_empty():
 				_add(candidates, 0.5 if is_friend(r, low[0]) else 0.3, _comfort.bind(r, low[0]))
+		# Dread: late in a run, someone says the world is closing in on them
+		var dread := GameState.dread()
+		if dread > 0.0:
+			_add(candidates, PersonalityData.CLOSING_IN_CHANCE * dread * (1.0 + r.stress / 5.0), _closing_in.bind(r))
 		# A late night talking with whoever they get on with best (not friends yet)
 		var match_ := _best_match(r)
 		if match_ != null:
@@ -571,6 +575,14 @@ func _night_watch(r: Resident) -> void:
 func _refuse_work(r: Resident) -> void:
 	r.task = Resident.Task.IDLE
 	GameState._event("refused_work", {"name": r.name})
+
+## Hopelessness: they say the world is closing in, and it weighs on everyone who hears it.
+func _closing_in(r: Resident) -> void:
+	GameState._event("closing_in", {"name": r.name})
+	for o in _present():
+		if o != r:
+			o.stress = minf(o.stress + PersonalityData.CLOSING_IN_STRESS, 10.0)
+
 
 func _grieve(gone: Resident, _how: String) -> void:
 	for o in _present():

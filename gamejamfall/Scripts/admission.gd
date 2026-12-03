@@ -24,11 +24,8 @@ const COLOR_INCONCLUSIVE := Color(0.62, 0.45, 0.10)
 @onready var _roster_title: Label = $Roster/Title
 @onready var _roster_list: VBoxContainer = $Roster/List
 
-# Folder roster: head icon (tinted by stress), then NAME | INFECTED? | WHERE (see ResidentRows)
-const ROSTER_ICON := 14         # 12px head, a pixel of air each side...
-const ROSTER_ICON_GAP := 4      # ...and a little more before the name
-const ROSTER_ROW := 13          # Rows here are a little taller than elsewhere, to fit the heads
-const ROSTER_COLS := [44, 48, 52]   # Fills the row after the icon; each column's text is centred
+# Folder roster: head icon, then NAME | INFECTED? | WHERE (ResidentRows.roster_columns,
+# the same rows as the night's "Who goes without?" list)
 const LOG_HEIGHT := 54          # The LOG tab's scrolling area
 
 # The folder: hover to peek at the residents; click to pin it open with RESIDENTS / LOG tabs
@@ -248,22 +245,10 @@ func _show_roster() -> void:
 		child.queue_free()
 	for r: Resident in GameState.residents:
 		var row := Panel.new()
-		row.custom_minimum_size.y = ROSTER_ROW
+		row.custom_minimum_size.y = ResidentRows.ROSTER_ROW
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # No box around each name
-		var cols := ResidentRows.columns([r.name, r.status_text(), _whereabouts(r)], ROSTER_COLS)
-		ResidentRows.color_row(cols, r)
-		for l: Label in cols.get_children():
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var icon := ResidentRows.head_icon(r, ROSTER_ICON)     # (Stress shows on the name: orange / red)
-		var gap := Control.new()
-		gap.custom_minimum_size.x = ROSTER_ICON_GAP
-		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cols.add_child(icon)
-		cols.move_child(icon, 0)
-		cols.add_child(gap)
-		cols.move_child(gap, 1)
-		row.add_child(cols)
+		row.add_child(ResidentRows.roster_columns(r, _whereabouts(r)))
 		_roster_list.add_child(row)
 	if GameState.residents.is_empty():
 		var l := Label.new()
@@ -273,7 +258,7 @@ func _show_roster() -> void:
 		_roster_list.add_child(l)
 	# Grow the window to fit the list
 	var rows := maxi(GameState.residents.size(), 1)
-	_roster.size.y = 18 + rows * (ROSTER_ROW + 2) + 6
+	_roster.size.y = 18 + rows * (ResidentRows.ROSTER_ROW + ResidentRows.ROSTER_GAP) + 6
 	_folder.position.y = 83                    # Folder lifts a pixel while open
 	_roster.show()
 

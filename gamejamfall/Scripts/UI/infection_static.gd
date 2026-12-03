@@ -1,6 +1,8 @@
 extends ColorRect
 ## Faint TV static over the whole game once someone on the farm is known to be
 ## infected, getting stronger with each infected person (Shaders/tv_static.gdshader).
+## It also creeps in, ever so slightly, as the dread builds late in a run and when
+## trust on the farm is low, even with nobody infected.
 ## Like the music, it only counts infections the player can see (status Infected),
 ## so it never gives away a hidden case. A quiet static hiss (Music/SFX/static.mp3)
 ## plays along, at a volume that follows the picture.
@@ -8,6 +10,8 @@ extends ColorRect
 const PER_INFECTED := 0.025      # Extra strength for each infected person
 const FIRST := 0.03              # Strength with one infected person
 const MAX_INTENSITY := 0.14
+const DREAD_EXTRA := 0.025       # Extra strength at full dread (GameState.dread())
+const DISTRUST_EXTRA := 0.02     # Extra strength at trust 0 (starts below PersonalityData.TRUST_LOW)
 const FADE_SECONDS := 1.5
 
 const SOUND_MAX_DB := -8.0     # Static hiss volume at full strength; it scales down with the picture
@@ -31,7 +35,9 @@ func _ready() -> void:
 func _update_target() -> void:
 	var infected := GameState.present_residents().filter(
 		func(r): return r.known_status == Resident.Status.POSITIVE).size()
-	_target = 0.0 if infected == 0 else minf(FIRST + PER_INFECTED * (infected - 1), MAX_INTENSITY)
+	var sick := 0.0 if infected == 0 else FIRST + PER_INFECTED * (infected - 1)
+	var distrust := clampf(1.0 - Social.trust / PersonalityData.TRUST_LOW, 0.0, 1.0)
+	_target = minf(sick + DREAD_EXTRA * GameState.dread() + DISTRUST_EXTRA * distrust, MAX_INTENSITY)
 
 
 func _process(delta: float) -> void:

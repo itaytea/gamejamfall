@@ -55,6 +55,11 @@ const TEST_FALSE_NEGATIVE_CHANCE := 0.05     # A: an infected person can wrongly
 const TEST_COST := 2                         # Tests are reliable now, so they cost more
 const EXILE_COST := 1
 const MEALS_PER_PERSON := 1
+## Dread: the atmosphere closing in as the days go by (0 = normal, 1 = at its worst).
+## Normal until DREAD_START_DAY, creeps in slowly (felt around day 25), peaks at DREAD_FULL_DAY.
+## Drives the darker screen, more spores, a little static, and "closing in" talk at night.
+const DREAD_START_DAY := 22
+const DREAD_FULL_DAY := 40
 const START_MEALS := 5                       # Food at the start of a run (before the scripted first night)
 
 #visitors: the door gets quieter as the outbreak goes on

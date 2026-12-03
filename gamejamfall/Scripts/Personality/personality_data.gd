@@ -62,8 +62,8 @@ const GUARD_ASLEEP_PER_POINT := 0.25   # Each point below 0: chance the guard do
 const STRESS_START := 2.0
 const STRESS_RECOVERY := 1.5           # Lost each night, before anything adds to it
 const VOLATILE_STRESS_MULT := 1.3      # Volatile people's stress rises faster
-const STRESS_TENSE := 5.0              # Name turns orange
-const STRESS_BREAKING := 8.0           # Name turns red
+const STRESS_TENSE := 5.0              # Head icon turns orange
+const STRESS_BREAKING := 8.0           # Head icon turns red and shakes
 
 ## Hunger (simple version until the survival overhaul): +1 for each night without food,
 ## back to 0 when fed, death at HUNGER_DEATH.
@@ -108,6 +108,9 @@ const TRUST_LOW := 30.0                # Below this: everyone's stress creeps up
 const TRUST_DISSENT := 15.0            # Below this: people start refusing work
 
 ## Events
+## Dread (late in a run): someone says the world feels like it's closing in
+const CLOSING_IN_CHANCE := 0.08        # Per resident at full dread, x(1 + stress / 5)
+const CLOSING_IN_STRESS := 0.25        # Everyone else who hears it
 const MAX_SOCIAL_EVENTS := 3           # Never more personality events than this in one night
 ## Pacing: how many personality events a night gets, so nights aren't feast or famine
 const EVENTS_PER_NIGHT := 1            # Usual number of personality events a night...

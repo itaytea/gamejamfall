@@ -15,6 +15,8 @@ body{font-family:Arial,Helvetica,sans-serif;font-size:15px;color:black;backgroun
 .item.err .nm:after{content:" (!)"}
 .item.warn .nm:after{content:" (?)"}
 .item.ed .nm:after{content:" *"}
+.item.few{background:yellow}
+.few-note{background:yellow;display:inline-block;padding:1px 4px}
 .dot{display:none}
 .grp{font-weight:bold;margin-top:14px}
 .grp small{display:block;font-weight:normal}
@@ -112,6 +114,14 @@ function whenFor(d) {
   if (d.name === "refused") return "A Paranoid visitor or resident refuses to be tested (any set).";
   return "";
 }
+// Night report cues should have at least FEW_VARIANTS different versions, so nights don't repeat.
+const FEW_VARIANTS = 5;
+function variantCount(d) {
+  if (d.kind === "random") return d.variants.length;
+  if (d.kind === "seq") return 1;
+  return ((d.raw || "").match(/^\s*%/gm) || []).length || 1;   // if/else cues: count every % option
+}
+const isFew = (d) => d.file === "report" && !d.removed && variantCount(d) < FEW_VARIANTS;
 function allLines(d) {
   if (d.kind === "seq") return d.lines || [];
   if (d.kind === "random") return (d.variants || []).flatMap((v) => v.lines);
@@ -281,7 +291,7 @@ function entries() {
     const ds = inFile.filter((d) => (tab !== "report" || secOf(d) === sec) && matches(doc(idOf(d.file, d.name))));
     if (!ds.length) continue;
     list.push({grp: sec});
-    for (const d of ds) { const cur = doc(idOf(d.file, d.name)); list.push({key: idOf(d.file, d.name), label: nice(d.name), iss: check(cur), ed: cur.edited}); }
+    for (const d of ds) { const cur = doc(idOf(d.file, d.name)); list.push({key: idOf(d.file, d.name), label: nice(d.name), iss: check(cur), ed: cur.edited, few: isFew(cur)}); }
   }
   return list;
 }
@@ -293,7 +303,7 @@ function paintNav() {
     if (e.grp) { ix.append(h("div", {class: "grp"}, e.grp, e.sub ? h("small", {text: e.sub}) : null)); grp = h("optgroup", {label: e.grp}); pk.append(grp); continue; }
     if (e.add) { ix.append(h("button", {class: "addset", onclick: () => newSet(e.add), disabled: !canWrite}, "+ New greeting set")); continue; }
     const lv = level(e.iss);
-    ix.append(h("button", {class: "item " + (lv || (e.ed ? "ed" : "")), "aria-current": String(sel === e.key), onclick: () => choose(e.key)},
+    ix.append(h("button", {class: "item " + (lv || (e.ed ? "ed" : "")) + (e.few ? " few" : ""), title: e.few ? "Fewer than " + FEW_VARIANTS + " versions" : null, "aria-current": String(sel === e.key), onclick: () => choose(e.key)},
       h("span", {class: "dot " + (lv || (e.ed ? "ed" : "")), title: lv === "err" ? "Has a problem" : lv ? "Has a warning" : e.ed ? "Changed, not in the game yet" : ""}),
       h("span", {class: "nm", text: e.label})));
     const o = h("option", {value: e.key, text: (lv === "err" ? "⚠ " : "") + e.label}); if (sel === e.key) o.selected = true; (grp || pk).append(o);
@@ -434,7 +444,7 @@ function cuePage(id) {
   checkIds = [id];
   checkSlot = h("div", {});
   const page = h("article", {},
-    h("div", {class: "head"}, h("h2", {text: d.name === "refused" ? "Refusing a test" : nice(d.name)}), valuesBar(varsFor(d)),
+    h("div", {class: "head"}, h("h2", {text: d.name === "refused" ? "Refusing a test" : nice(d.name)}), isFew(d) ? h("p", {}, h("span", {class: "few-note", text: `${variantCount(d)} of ${FEW_VARIANTS} versions`})) : null, valuesBar(varsFor(d)),
       h("div", {class: "meta"}, undoSlot = h("span", {}))),
     checkSlot, stage([id]), h("div", {class: "part"}, cueEditor(id)));
   refreshChecks();
