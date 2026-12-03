@@ -162,7 +162,7 @@
 {{name}}: I've been watching your farm... And not in a creepy way, I promise!
 {{name}}: You have the best setup, they say. A house to envy.
 {{name}}: But envy is a doubled edge sword no? It gets people talking, and you don't want the wrong people talking.
-{{name}}: What do you say, boss, can I join the troupe? I know who's talking. 
+{{name}}: What do you say, boss, can I join the troupe? I know who's talking.
 {{name}}: Will shut off any evil eye, if you get what I'm getting at.
 {{name}}: Besides, I will be fairly low maintenance. Trying to stay SNATCHED.
 => END
@@ -554,7 +554,7 @@
 ~ v40_greet
 {{name}}: Good morning good sir... or ma'am... or whatever... never know these days
 {{name}}: Gwahahah
-{{name}}: Heard that you're offering beds. 
+{{name}}: Heard that you're offering beds.
 {{name}}: Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head?
 {{name}}: This means not letting me in would be, in layman's terms, unconstitutional.
 {{name}}: Now, please refer United States V. New York. A foundational case that set a very important precedent in American law.
@@ -562,8 +562,9 @@
 => END
 
 ~ v40_tested
-{{name}}: According to the 58th article of the deceleration of independence. I am not to undergo any medical exam.
-{{name}}: But since you insist upon treading on me, I see that you have no choice.
+{{name}}: According to the 58th article of the deceleration of independence,
+{{name}}:  I am not required to perform any medical exam without my consent.
+{{name}}: But since you insist upon treading on me, I see that I have no choice.
 => END
 
 ~ v40_rejected
@@ -780,7 +781,8 @@
 
 ~ v45_greet
 {{name}}: Hello my friend, I hope you are doing well despite the realities of our time.
-{{name}}: I see that you have got a good heart. As well as a good head on your shoulders. Though, I can sense that you are not a believer.
+{{name}}: I see that you have got a good heart. As well as a good head on your shoulders. 
+{{name}}: Though, I can sense that you are not a believer.
 {{name}}: If you don't mind. I would like to show you that everything, yes, everything including this disaster, is all part of a plan.
 {{name}}: This is not the end, but a flood. Like the flood that came before our time. You understand, my friend?
 => END
