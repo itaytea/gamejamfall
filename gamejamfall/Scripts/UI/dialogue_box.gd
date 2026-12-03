@@ -16,10 +16,15 @@ signal _advanced
 @export var name_label: Label            ## Optional: leave empty if the speaker's name is shown elsewhere
 @export var hide_when_idle := false      ## Hide this node between conversations
 @export var characters_per_second := 40.0
+@export var comma_pause := 0.15         ## Seconds of pause after , ; :
+@export var stop_pause := 0.4           ## Seconds of pause after . ? ! (a run like "..." pauses once)
 @export var wave := true                 ## Letters gently bob up and down (WaveTextEffect)
 @export var voice := "click"             ## Blip sound while typing (a name in Sfx.SOUNDS)
 
 const BLIP_EVERY := 2                    # A blip every this many letters
+const STOPS := ".?!…"                    # Long pause after these...
+const COMMAS := ",;:"                    # ...short pause after these...
+const CLOSERS := "\"'”’)*"              # ...and a closing quote/bracket after them still counts
 const BLIP_PITCH_JITTER := 0.08
 const BLIP_VOLUME_DB := {"click": -14.0}  # Per-sound blip volume (default VOICE_VOLUME_DB)
 const VOICE_VOLUME_DB := 2.0             # Visitors' speech blips
@@ -31,6 +36,8 @@ static var _infected_regex := RegEx.create_from_string("(?i)\\binfected\\b")
 var is_playing := false
 var is_typing := false
 var _shown := 0.0   # Characters revealed so far (fractional, so speed is frame-rate independent)
+var _pause := 0.0   # Seconds left of a punctuation pause
+var _plain := ""    # The line as shown, without tags (to look at the punctuation)
 var _blip := AudioStreamPlayer.new()   # One player, restarted per blip, so blips never pile up
 var _letters_since_blip := 0
 
@@ -82,7 +89,9 @@ func _start_typing(text: String) -> void:
 	text = _infected_regex.sub(text, "[color=#%s][bleed]$0[/bleed][/color]" % INFECTED_COLOR.to_html(false), true)
 	text_label.text = "[bob]%s[/bob]" % text if wave else text
 	text_label.visible_characters = 0
+	_plain = text_label.get_parsed_text()
 	_shown = 0.0
+	_pause = 0.0
 	_letters_since_blip = BLIP_EVERY      # First letter blips straight away
 	is_typing = true
 
@@ -95,18 +104,47 @@ func _finish_typing() -> void:
 func _process(delta: float) -> void:
 	if not is_typing:
 		return
+	if _pause > 0.0:
+		_pause -= delta
+		if _pause > 0.0:
+			return
+		delta = -_pause                  # Time left over after the pause
+		_pause = 0.0
 	_shown += characters_per_second * delta
-	var before := text_label.visible_characters
-	text_label.visible_characters = int(_shown)
-	for i in range(before, text_label.visible_characters):
+	var total := text_label.get_total_character_count()
+	while text_label.visible_characters < mini(int(_shown), total):
+		var i := text_label.visible_characters
+		text_label.visible_characters = i + 1
 		_on_letter(i)
-	if text_label.visible_characters >= text_label.get_total_character_count():
+		var wait := _pause_after(i)
+		if wait > 0.0:
+			_pause = wait
+			_shown = float(i + 1)
+			break
+	if text_label.visible_characters >= total:
 		_finish_typing()
+
+
+## How long to pause after letter i: only at the end of a sentence or clause, where a
+## space follows (so "0.5" doesn't stop), and never at the very end of the line.
+func _pause_after(i: int) -> float:
+	if i + 1 >= _plain.length():
+		return 0.0
+	if _plain[i + 1] != " " and _plain[i + 1] != "\n":
+		return 0.0
+	var j := i
+	while j > 0 and CLOSERS.contains(_plain[j]):
+		j -= 1
+	if STOPS.contains(_plain[j]):
+		return stop_pause
+	if COMMAS.contains(_plain[j]):
+		return comma_pause
+	return 0.0
 
 
 ## A letter appeared: blip every BLIP_EVERY letters (spaces don't count).
 func _on_letter(index: int) -> void:
-	var c := text_label.get_parsed_text().substr(index, 1)
+	var c := _plain.substr(index, 1)
 	if c.strip_edges() == "":
 		return
 	_letters_since_blip += 1

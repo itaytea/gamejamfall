@@ -255,7 +255,7 @@ func _show_roster() -> void:
 		ResidentRows.color_row(cols, r)
 		for l: Label in cols.get_children():
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var icon := ResidentRows.head_icon(r, ROSTER_ICON)     # Tinted orange / red when stressed
+		var icon := ResidentRows.head_icon(r, ROSTER_ICON)     # (Stress shows on the name: orange / red)
 		var gap := Control.new()
 		gap.custom_minimum_size.x = ROSTER_ICON_GAP
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

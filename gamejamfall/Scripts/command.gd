@@ -345,11 +345,13 @@ func _make_row(r: Resident) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", COL_GAP)
 
-	# Personality prototype: the face shows how stressed they are (calm, tense, breaking)
 	row.add_child(ResidentRows.head_icon(r, COL_ICON))
 
+	# Personality prototype: the name shows how stressed they are (calm, tense, breaking)
 	var name_label := _label(r.name, COL_NAME)
 	name_label.clip_text = true
+	if ResidentRows.stress_color(r) != ResidentRows.COLOR_TEXT:
+		name_label.add_theme_color_override("font_color", ResidentRows.stress_color(r))
 	row.add_child(name_label)
 
 	var status := _label(r.status_text(), COL_STATUS)

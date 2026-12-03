@@ -70,8 +70,8 @@ const INFECT_CHANCE_CAP := 0.9
 const EVENT_CHANCE := 0.15                   # chance of a random event (poor harvest) each night
 
 #cure
-const RESEARCH_MIN := 5.0                    # research % gained per researcher per night (random in this range)
-const RESEARCH_MAX := 8.0
+const RESEARCH_MIN := 2.5                    # research % gained per researcher per night (random in this range)
+const RESEARCH_MAX := 4.0                    # Was 5-8: the cure came too fast (~13 research nights, now ~25)
 const LAB_DAYS := 4                          # trip to the old EPA building, there and back
 const LAB_DEATH_CHANCE := 0.25               # chance the lab-goer dies on the road (plus road infection, like foragers)
 const SYNTH_NIGHTS := 3                      # nights in a row one person must synthesize (and survive) to win

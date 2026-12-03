@@ -54,7 +54,7 @@ const CHEMISTRY := {
 ## Research: research % per researcher. Build: 2+ refunds a material.
 const GARDEN_PER_POINT := 0.5          # 2 points = +1 meal (rounded down: 1 point = nothing, -1 = -1)
 const FORAGE_PER_POINT := 0.5
-const RESEARCH_PER_POINT := 2.0
+const RESEARCH_PER_POINT := 1.0
 const BUILD_REFUND_SCORE := 2
 const GUARD_ASLEEP_PER_POINT := 0.25   # Each point below 0: chance the guard dozes off
 
@@ -62,8 +62,8 @@ const GUARD_ASLEEP_PER_POINT := 0.25   # Each point below 0: chance the guard do
 const STRESS_START := 2.0
 const STRESS_RECOVERY := 1.5           # Lost each night, before anything adds to it
 const VOLATILE_STRESS_MULT := 1.3      # Volatile people's stress rises faster
-const STRESS_TENSE := 5.0              # Head icon turns orange
-const STRESS_BREAKING := 8.0           # Head icon turns red
+const STRESS_TENSE := 5.0              # Name turns orange
+const STRESS_BREAKING := 8.0           # Name turns red
 
 ## Hunger (simple version until the survival overhaul): +1 for each night without food,
 ## back to 0 when fed, death at HUNGER_DEATH.
@@ -108,7 +108,13 @@ const TRUST_LOW := 30.0                # Below this: everyone's stress creeps up
 const TRUST_DISSENT := 15.0            # Below this: people start refusing work
 
 ## Events
-const MAX_SOCIAL_EVENTS := 3           # Social events shown per night (the most likely ones win)
+const MAX_SOCIAL_EVENTS := 3           # Never more personality events than this in one night
+## Pacing: how many personality events a night gets, so nights aren't feast or famine
+const EVENTS_PER_NIGHT := 1            # Usual number of personality events a night...
+const EXTRA_EVENT_CHANCE := 0.35       # ...with this chance of one more
+const QUIET_NIGHT := 1                 # A night with this many notable events or fewer is quiet:
+                                       #   the next night gets up to 2, and at least 1 for sure
+const BUSY_NIGHT := 5                  # A night with this many or more is busy: the next gets at most 1
 const FIGHT_KILL_CHANCE := 0.15
 const FIGHT_CHANCE_PER_STRESS := 0.08  # Per stress point above 5
 const ACCUSE_CHANCE_PER_STRESS := 0.06 # Per stress point above 4

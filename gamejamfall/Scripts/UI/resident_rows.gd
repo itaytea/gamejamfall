@@ -14,23 +14,26 @@ const ROW_HEIGHT := 11
 const FONT_SIZE := 8
 
 
-## Head icon tint: how stressed they are (calm, tense at STRESS_TENSE, breaking at STRESS_BREAKING).
-static func stress_tint(r: Resident) -> Color:
+## Name colour: how stressed they are (calm, tense at STRESS_TENSE, breaking at STRESS_BREAKING).
+## Brighter than the Inconclusive / Infected status colours, so they don't read as a test result.
+const COLOR_TENSE := Color(0.85, 0.45, 0.05)
+const COLOR_BREAKING := Color(0.85, 0.10, 0.10)
+
+static func stress_color(r: Resident) -> Color:
 	if r.stress >= PersonalityData.STRESS_BREAKING:
-		return Color(1.0, 0.45, 0.45)
+		return COLOR_BREAKING
 	if r.stress >= PersonalityData.STRESS_TENSE:
-		return Color(1.0, 0.78, 0.55)
-	return Color.WHITE
+		return COLOR_TENSE
+	return COLOR_TEXT
 
 
-## A resident's head icon, tinted by stress, `width` pixels wide.
+## A resident's head icon, `width` pixels wide.
 static func head_icon(r: Resident, width: int) -> TextureRect:
 	var icon := TextureRect.new()
 	icon.texture = HeadIcon.for_resident(r)
 	icon.custom_minimum_size = Vector2(width, 0)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.modulate = stress_tint(r)
 	return icon
 
 
@@ -64,10 +67,13 @@ static func columns(texts: Array, widths: Array) -> HBoxContainer:
 	return cols
 
 
-## Colours a row made by columns(): the status column (index 1) gets its
-## infection colour, the rest plain text. Pass `override` to colour it all.
+## Colours a row made by columns(): the name (index 0) shows their stress, the status
+## column (index 1) its infection colour, the rest plain text. Pass `override` to colour it all.
 static func color_row(cols: Control, r: Resident, override: Variant = null) -> void:
 	var labels := cols.get_children()
 	for i in labels.size():
-		var c: Color = override if override != null else (status_color(r) if i == 1 else COLOR_TEXT)
+		var c: Color = COLOR_TEXT
+		if override != null: c = override
+		elif i == 0: c = stress_color(r)
+		elif i == 1: c = status_color(r)
 		labels[i].add_theme_color_override("font_color", c)

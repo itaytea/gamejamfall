@@ -123,7 +123,7 @@
     "#",
     "# Each visitor greeting set has three cues: v<id>_greet, v<id>_tested, v<id>_rejected.",
     "# A visitor's FIRST attribute picks one of that attribute's sets (see Dialogue/greetings.gd).",
-    "# Keep each line under ~85 characters (4 lines in the door's textbox).",
+    "# Keep each line under ~120 characters.",
     "# Every cue must end with => END, or it runs on into the next cue.",
   ];
 

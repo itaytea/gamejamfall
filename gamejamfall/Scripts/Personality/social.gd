@@ -24,6 +24,12 @@ var _rumour_by: Resident = null # ...who spread it...
 var _rumour_size := 0.0         # ...and how much trust it cost (one rumour line a night: the worst)
 var _bonded_tonight := {}       # Pairs who already had their late-night talk tonight
 var _fought_tonight := {}       # Residents (by id) who were already in a fight tonight
+var _quiet_nights := 0          # Pacing: quiet nights in a row (see PersonalityData.QUIET_NIGHT)
+var _last_notable := 0          # Pacing: how many notable events last night had
+var _exposed := {}              # Residents (by id) caught with a food stash: nobody needs to tell on them anymore
+## Report lines that come every night and don't count towards a night being "eventful"
+const ROUTINE_EVENTS := ["garden", "eaten", "researched", "research_0", "research_25", "research_50",
+	"research_75", "research_ready", "synthesizing", "nobody_came", "quiet_road"]
 
 var _debug: Label
 var _debug_layer := CanvasLayer.new()
@@ -40,6 +46,9 @@ func reset() -> void:
 	_exiled_today.clear()
 	_deaths_tonight.clear()
 	_clear_rumour()
+	_quiet_nights = 0
+	_last_notable = 0
+	_exposed.clear()
 
 
 # ================================================================ Hooks from GameState
@@ -133,11 +142,51 @@ func night_events() -> void:
 		if trust < PersonalityData.TRUST_DISSENT and r.task != Resident.Task.IDLE:
 			_add(candidates, 0.25, _refuse_work.bind(r))
 	
-	# Roll each; if too many happen, the likeliest win
-	var happened := candidates.filter(func(c): return randf() < c.p)
-	happened.sort_custom(func(a, b): return a.p > b.p)
-	for c in happened.slice(0, PersonalityData.MAX_SOCIAL_EVENTS):
+	# Pacing: roll each, then keep tonight's share. After a quiet night something always
+	# happens; after a busy one, at most one thing. Each kind of event at most once a night.
+	var budget := PersonalityData.EVENTS_PER_NIGHT + (1 if randf() < PersonalityData.EXTRA_EVENT_CHANCE else 0)
+	var at_least := 0
+	if _quiet_nights > 0:
+		budget = maxi(budget, 2)
+		at_least = 1
+	if _last_notable >= PersonalityData.BUSY_NIGHT:
+		budget = 1
+	budget = mini(budget, PersonalityData.MAX_SOCIAL_EVENTS)
+	var rolled := candidates.filter(func(c): return randf() < c.p)
+	var picked := _weighted_pick(rolled, budget)
+	if picked.size() < at_least:
+		var rest := candidates.filter(func(c): return not c in picked and not _same_kind(c, picked))
+		picked += _weighted_pick(rest, at_least - picked.size())
+	# A stash found tonight comes first, so nobody tells on that person later tonight
+	picked.sort_custom(func(a, b): return a.apply.get_method() == "_stash_found" and b.apply.get_method() != "_stash_found")
+	for c in picked:
 		c.apply.call()
+
+## Pick up to n candidates, likelier ones more often, never two of the same kind.
+func _weighted_pick(pool: Array, n: int) -> Array:
+	var left := pool.duplicate()
+	var out := []
+	while out.size() < n and not left.is_empty():
+		var total := 0.0
+		for c in left: total += c.p
+		var roll := randf() * total
+		var chosen: Dictionary = left[left.size() - 1]
+		for c in left:
+			roll -= c.p
+			if roll <= 0.0:
+				chosen = c
+				break
+		out.append(chosen)
+		left = left.filter(func(c): return not _same_kind(c, [chosen]))
+	return out
+
+func _same_kind(c: Dictionary, others: Array) -> bool:
+	return others.any(func(o): return o.apply.get_method() == c.apply.get_method())
+
+## Pacing: remember whether tonight was quiet or busy.
+func _track_pacing() -> void:
+	_last_notable = GameState.events.filter(func(e): return not e.type in ROUTINE_EVENTS).size()
+	_quiet_nights = _quiet_nights + 1 if _last_notable <= PersonalityData.QUIET_NIGHT else 0
 
 
 ## Eating: unfed people get hungrier (and stressed); fed people reset.
@@ -173,6 +222,7 @@ func after_night(unfed: Array) -> void:
 	for dead in _deaths_tonight:
 		_grieve(dead, "died")
 	_spread_rumour()
+	_track_pacing()
 	var people := _present()
 	
 	# Relationships drift: a little for everyone under one roof, more between people
@@ -330,16 +380,19 @@ func _theft(r: Resident) -> void:
 		if r.has_attribute("Schemer") or (r.has_attribute("Charmer") and randf() < 0.7):
 			var others := witnesses.filter(func(o): return o != namer)
 			if not others.is_empty(): accused = others.pick_random()
-		GameState._event("tattle_theft", {"accuser": namer.name, "accused": accused.name})
-		change_rel(namer, accused, -2.0)
-		accused.stress = minf(accused.stress + 1.0, 10.0)
-		_maybe_defend(accused, namer)
+		# Already caught with a stash: everyone knows, so nobody bothers telling you
+		if not _exposed.has(accused.id):
+			GameState._event("tattle_theft", {"accuser": namer.name, "accused": accused.name})
+			change_rel(namer, accused, -2.0)
+			accused.stress = minf(accused.stress + 1.0, 10.0)
+			_maybe_defend(accused, namer)
 	_trust_hit(-1.0, "the missing food", [r])
 
 func _stash_found(r: Resident) -> void:
 	GameState.meals += r.hoard
 	GameState._event("stash_found", {"name": r.name, "amount": r.hoard})
 	r.hoard = 0
+	_exposed[r.id] = true
 	_trust_hit(-8.0, "%s's hidden stash" % r.name, [r])
 	for o in _present():
 		if o != r: change_rel(o, r, -2.0)
