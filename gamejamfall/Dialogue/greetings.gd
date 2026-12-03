@@ -13,8 +13,8 @@ const SETS := {
 	"Hothead": [6, 33, 34, 35],
 	"Nerd": [10, 13, 36, 37, 40],
 	"Schemer": [21, 38, 39, 41],
-	"Charmer": [7, 19, 42],
-	"Ideologue": [16, 14],
-	"Survivalist": [4, 22],
+	"Charmer": [7, 19, 42, 43],
+	"Ideologue": [16, 14, 44, 45],
+	"Survivalist": [4, 22, 46],
 	"Team player": [9, 20],
 }

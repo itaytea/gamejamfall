@@ -553,9 +553,9 @@
 ~ v40_greet
 {{name}}: Good morning good sir... or ma'am... or whatever... never know these days
 {{name}}: Gwahahah
-{{name}}: Heard that you're offering beds. Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head? 
-{{name}}: This means not letting me in would be, in layman's terms, unconstitutional. 
-{{name}}: Now, please refer United States V. New York. A foundational case that set a very important precedent in American law.  
+{{name}}: Heard that you're offering beds. Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head?
+{{name}}: This means not letting me in would be, in layman's terms, unconstitutional.
+{{name}}: Now, please refer United States V. New York. A foundational case that set a very important precedent in American law.
 {{name}}: Doing unconstitutional things, is, in fact, illegal. Please consider that.
 => END
 
@@ -583,7 +583,7 @@
 {{name}}: Then, they mixed their sperm together and used a turkey baster.
 {{name}}: To this day, we don’t know who my real dad is. Which I think is pretty amazing!
 {{name}}: My dad spoiled me in the arts. I was given dance lessons, vocal lessons, anything to give me a competitive edge.
-{{name}}: You might think any house in town would want me to help around, at a time like this. And you’d be right!
+{{name}}: You might think any house in town would want ME around at a time like this. And you’d be right!
 => END
 
 ~ v21_tested
@@ -612,10 +612,10 @@
 
 ~ v39_greet
 {{name}}: Yo. Have you been seeing this? CRAZY shit is going on outside right now. Man, how are you doing? Some rough times.
-{{name}}: I respect what you got here. And I see the vision. 
+{{name}}: I respect what you got here. And I see the vision.
 {{name}}: You're not like those chicken, who must have lost all common sense once they got a whif of the rot.
-{{name}}: No no no, you're smart. And I can respect that. I think we'll be a good match. 
-{{name}}: Let's just say, I bring opportunity to the table. All I ask in return is to be a guest at your house. 
+{{name}}: No no no, you're smart. And I can respect that. I think we'll be a good match.
+{{name}}: Let's just say, I bring opportunity to the table. All I ask in return is to be a guest at your house.
 => END
 
 ~ v39_tested
@@ -631,10 +631,10 @@
 ~ v41_greet
 {{name}}: Hello... sorry to bother you. It's just that I heard on the TV it's better to stay in.
 {{name}}: And well... I don't have anywhere to stay.
-{{name}}: Where am I from? Shit, I came all the way from Seattle, shit man, what a long walk. 
+{{name}}: Where am I from? Shit, I came all the way from Seattle, shit man, what a long walk.
 {{name}}: Seattle is completely off grid, and there absolutely no way to get any information. Scary shit.
 {{name}}: Shit, I am just trying to stay here until we can get more info.
-{{name}}: I can't stand to be so far away from home. Oh beautiful Oregon. 
+{{name}}: I can't stand to be so far away from home. Oh beautiful Oregon.
 => END
 
 ~ v41_tested
@@ -698,12 +698,28 @@
 {{name}}: Did your mom give you up? Your daddy didn't love you.
 => END
 
+#-- v43  (reasonable and nice person)
+
+~ v43_greet
+{{name}}: Hey man, how are you holding up at these trying times?
+{{name}}: I imagine it's not so easy to take care of people like that. It's a very commendable thing!
+{{name}}: I think you're doing great work. If it's not too much to ask, I would like to help. 
+=> END
+
+~ v43_tested
+{{name}}: You're the boss!
+=> END
+
+~ v43_rejected
+{{name}}: No worries, best of luck!
+=> END
+
 
 # ============================================================
 # IDEOLOGUE  (Skeptic + Driven)
 # ============================================================
 
-#-- v16  (rare (0.25): neighbor)
+#-- v16  (neighbor)
 
 ~ v16_greet
 {{name}}: Bless you, neighbor
@@ -737,12 +753,50 @@
 {{name}}: FREAK!
 => END
 
+#-- v44  (WRONG)
+
+~ v44_greet
+{{name}}: Before communication was cut off they had this CDC guy on the news. 
+{{name}}: He said the fungus came from an invasive species of fruit. That sound right to you?
+{{name}}: WRONG!!
+{{name}}: They said the fungus eats at your brain makes you lose all reason. That sound right to you?
+{{name}}: WRONG!!
+{{name}}: I can tell. I can tell our understanding of the matter is flawed. Modern science has clearly failed us.
+{{name}}: My friend, you have the resources. I have the brains... You see what I'm getting at? 
+{{name}}: Don't you feel compelled to find out what the truth?
+=> END
+
+~ v44_tested
+{{name}}: You don't really need to do that.
+=> END
+
+~ v44_rejected
+{{name}}: Just think about it. Deep inside you know I'm right.
+=> END
+
+#-- v45  (flood)
+
+~ v45_greet
+{{name}}: Hello my friend, I hope you are doing well despite the realities of our time.
+{{name}}: I see that you have got a good heart. As well as a good head on your shoulders. Though, I can sense that you are not a believer. 
+{{name}}: If you don't mind. I would like to show you that everything, yes, everything including this disaster, is all part of a plan. 
+{{name}}: This is not the end, but a flood. Like the flood that came before our time. You understand, my friend?
+=> END
+
+~ v45_tested
+{{name}}: ...
+=> END
+
+~ v45_rejected
+{{name}}: Please, put your trust in me.
+=> END
+
 
 # ============================================================
 # SURVIVALIST  (Skeptic + Withdrawn)
 # ============================================================
 
-#-- v4
+#-- v4  (canadian)
 
 ~ v4_greet
 {{name}}: Those woods will trick'ya, eh?
@@ -778,6 +832,23 @@
 ~ v22_rejected
 {{name}}: You think this rejection is hard for me?
 {{name}}: Try being in love with an intelligence asset of your adversary, that’s HARD
+=> END
+
+#-- v46  (rugged traveller)
+
+~ v46_greet
+{{name}}: Hey kiddo, how you holdin' up? 
+{{name}}: I'm not from around here. To be honest, I'm not one to call a place home. But things are different now, you know.
+{{name}}: I've had my fair share of troubles, nothing to prepare me for this. The world's changing faster than I can adapt. 
+{{name}}: I can't with good conscious roam around any longer. Mind if I stay here for a bit? Until things calm down?
+=> END
+
+~ v46_tested
+{{name}}: You got that...
+=> END
+
+~ v46_rejected
+{{name}}: Goodbye, kiddo
 => END
 
 
