@@ -86,7 +86,7 @@
 {{name}}: God bless your soul. I could never be this trusting.
 {{name}}: That being said, I could be of use. And I know it's a bit hypocritical. But I will prove myself.
 {{name}}: For better and for worse I have a talent as far as reading people goes. Who's good and who's not.
-{{name}}: Consider this. I can help. If you have a free bed and if I'm kept fed.
+{{name}}: I can help. If you have a free bed and if I'm kept fed. Consider it.
 => END
 
 ~ v26_tested
@@ -162,7 +162,8 @@
 {{name}}: I've been watching your farm... And not in a creepy way, I promise!
 {{name}}: You have the best setup, they say. A house to envy.
 {{name}}: But envy is a doubled edge sword no? It gets people talking, and you don't want the wrong people talking.
-{{name}}: What do you say, boss, can I join the troupe? I know who's talking. Can shut off any evil eye, if you get what I'm getting at.
+{{name}}: What do you say, boss, can I join the troupe? I know who's talking. 
+{{name}}: Will shut off any evil eye, if you get what I'm getting at.
 {{name}}: Besides, I will be fairly low maintenance. Trying to stay SNATCHED.
 => END
 
@@ -553,7 +554,8 @@
 ~ v40_greet
 {{name}}: Good morning good sir... or ma'am... or whatever... never know these days
 {{name}}: Gwahahah
-{{name}}: Heard that you're offering beds. Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head?
+{{name}}: Heard that you're offering beds. 
+{{name}}: Well, sir... or ma'am... Did you know article 23 of the third amendment says we have a right for a roof over our head?
 {{name}}: This means not letting me in would be, in layman's terms, unconstitutional.
 {{name}}: Now, please refer United States V. New York. A foundational case that set a very important precedent in American law.
 {{name}}: Doing unconstitutional things, is, in fact, illegal. Please consider that.
