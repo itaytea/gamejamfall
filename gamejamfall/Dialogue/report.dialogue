@@ -5,6 +5,7 @@
 
 # poor_harvest: {{amount}} = meals per gardener tonight, {{total}} = what the whole garden made,
 # {{name}} = a gardener who was working (to blame).
+
 ~ poor_harvest
 % Maggots were seen on the farm, infested crops had to be thrown out
 % The soil was tired, the harvest came up thin
@@ -68,7 +69,6 @@ else
 % {{name}} has likely not survived the Washington wilderness
 % Two days have passed since {{name}}'s departure, with no signs of life
 % {{name}} has not made it back.
-
 => END
 
 ~ eaten
@@ -180,13 +180,12 @@ The rot takes you, one way or another.
 # research_0/25/50/75: how it feels, played after the researched lines every research night.
 # research_breakthrough: the night research first reaches 100%.
 # research_ready: any later night someone still researches.
-
 ~ researched
 % {{name}} spent the night buried in old textbooks.
 % {{name}} stayed up scribbling notes by candlelight.
 % {{name}} pored over medical journals until dawn.
 % {{name}} ran another round of experiments in the shed.
-% {{name}} was reading a biology textbook, taking down notes. 
+% {{name}} was reading a biology textbook, taking down notes.
 => END
 
 ~ research_0
@@ -251,7 +250,7 @@ The work on the cure was interrupted. It will have to start over.
 {{name}} finished the cure.
 {{name}} decided it's only right it will be tested on them
 Quaratining themselves, {{name}} ingested the fungi as well as the new compound
-The residents of the farm waited anxiously. 
+The residents of the farm waited anxiously.
 ...
 The morning after the third night, {{name}} emerged. With no signs of sickness.
 You are safe.
@@ -278,8 +277,8 @@ You are safe.
 	{{a}} and {{b}} got into an argument over love
 	In a heart to heart, {{a}} and {{b}} realized they developed feelings for the same resident
 	Naturally, the only way to resolve this issue was via a brawl.
-	Their brawl ended in a tie. 
-% 
+	Their brawl ended in a tie.
+%
 	Shouting woke the farm. {{a}} and {{b}} came to blows.
 	Loud cheering noises came from the quarters tonight
 	The residents gathered around {{a}} and {{b}}
@@ -305,7 +304,7 @@ You are safe.
 # infected_by_fight: {{name}} (the killer) caught it from {{from}} (the sick victim).
 ~ infected_by_fight
 % {{name}} got {{from}}'s blood on their hands. Now they're sick too.
-% 
+%
 	{{from}}'s blood had a yellow tint to it
 	The next day, {{name}} was coughing up blood with the same hue
 => END
@@ -345,7 +344,6 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 
 # ---------------------------------------------------------------- Personalities (prototype)
 # Night events from Scripts/Personality/social.gd. {{a}}/{{b}} or {{name}}/{{other}}.
-
 ~ became_friends
 % {{a}} and {{b}} have been spending a lot of time together.
 % {{a}} and {{b}} seem close now.
@@ -364,7 +362,7 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 ~ claim_selfish
 % {{name}} is convinced {{other}} only cares about themselves.
 % {{name}} warns you {{other}} would sell any of you out for a meal.
-% {{name}} caught {{other}} talking smack behind their back. 
+% {{name}} caught {{other}} talking smack behind their back.
 => END
 
 ~ claim_volatile
@@ -416,7 +414,7 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 ~ lecture
 % {{name}} spent the whole shift correcting {{other}}.
 % {{other}} looked ready to snap after {{name}}'s lecture.
-% 
+%
 	{{other}} says they can't stand to work with {{name}}
 	"They think they know better."
 => END
@@ -428,6 +426,7 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 ~ rivalry
 % {{a}} and {{b}} turned the work into a competition.
 % {{a}} and {{b}} tried to outdo each other all night.
+% {{a}} seems to think outdoing {{b}} is more important than the actual work.
 => END
 
 ~ collapse
@@ -496,8 +495,8 @@ if amount > 0
 => END
 
 ~ refused_work
-% 
-	{{name}} refused to work. 
+%
+	{{name}} refused to work.
 	"Why should I, when nobody cares about me?"
 % Testing the waters, {{name}} has skipped their duties for tonight
 % {{name}} has seemed resentful lately, and tonight they refused to work
@@ -505,7 +504,7 @@ if amount > 0
 
 ~ stash_found
 % A stash of {{amount}} meals was found under {{name}}'s bed.
-% In a box underneath {{name}}'s bed. A stash of {{amount}} meals was found. 
+% In a box underneath {{name}}'s bed. A stash of {{amount}} meals was found.
 => END
 
 ~ own_supplies
@@ -514,4 +513,3 @@ if amount > 0
 % You notice that {{name}} stays around for the end of dinner. Scraping leftovers from other people's plate
 % You notice {{name}} has been keeping a box underneath their bed
 => END
-
