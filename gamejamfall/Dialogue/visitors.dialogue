@@ -143,7 +143,7 @@
 {{name}}: *They cup their hands besides their mouth and wishper to you*
 {{name}}: You're the talk of the town down in Smith Place
 {{name}}: Your safe house is a great source of jealousy to those lowlifes.
-{{name}}: And i'll admit, to me as well. But I am not hear to steal or pillage. No.
+{{name}}: And i'll admit, to me as well. But I am not here to steal or pillage. No.
 {{name}}: And who knows, I might have some other useful information to you.
 => END
 
@@ -703,7 +703,7 @@
 ~ v43_greet
 {{name}}: Hey man, how are you holding up at these trying times?
 {{name}}: I imagine it's not so easy to take care of people like that. It's a very commendable thing!
-{{name}}: I think you're doing great work. If it's not too much to ask, I would like to help. 
+{{name}}: I think you're doing great work. If it's not too much to ask, I would like to help.
 => END
 
 ~ v43_tested
@@ -756,13 +756,13 @@
 #-- v44  (WRONG)
 
 ~ v44_greet
-{{name}}: Before communication was cut off they had this CDC guy on the news. 
+{{name}}: Before communication was cut off they had this CDC guy on the news.
 {{name}}: He said the fungus came from an invasive species of fruit. That sound right to you?
 {{name}}: WRONG!!
 {{name}}: They said the fungus eats at your brain makes you lose all reason. That sound right to you?
 {{name}}: WRONG!!
 {{name}}: I can tell. I can tell our understanding of the matter is flawed. Modern science has clearly failed us.
-{{name}}: My friend, you have the resources. I have the brains... You see what I'm getting at? 
+{{name}}: My friend, you have the resources. I have the brains... You see what I'm getting at?
 {{name}}: Don't you feel compelled to find out what the truth?
 => END
 
@@ -778,8 +778,8 @@
 
 ~ v45_greet
 {{name}}: Hello my friend, I hope you are doing well despite the realities of our time.
-{{name}}: I see that you have got a good heart. As well as a good head on your shoulders. Though, I can sense that you are not a believer. 
-{{name}}: If you don't mind. I would like to show you that everything, yes, everything including this disaster, is all part of a plan. 
+{{name}}: I see that you have got a good heart. As well as a good head on your shoulders. Though, I can sense that you are not a believer.
+{{name}}: If you don't mind. I would like to show you that everything, yes, everything including this disaster, is all part of a plan.
 {{name}}: This is not the end, but a flood. Like the flood that came before our time. You understand, my friend?
 => END
 
@@ -837,9 +837,9 @@
 #-- v46  (rugged traveller)
 
 ~ v46_greet
-{{name}}: Hey kiddo, how you holdin' up? 
+{{name}}: Hey kiddo, how you holdin' up?
 {{name}}: I'm not from around here. To be honest, I'm not one to call a place home. But things are different now, you know.
-{{name}}: I've had my fair share of troubles, nothing to prepare me for this. The world's changing faster than I can adapt. 
+{{name}}: I've had my fair share of troubles, nothing to prepare me for this. The world's changing faster than I can adapt.
 {{name}}: I can't with good conscious roam around any longer. Mind if I stay here for a bit? Until things calm down?
 => END
 
