@@ -639,7 +639,8 @@ func _pick_greeting(v: Resident) -> void:
 	_used_greetings.append(v.dialogue_id)
 
 func _unheard_sets(attribute: String) -> Array:
-	return PersonalityData.ATTRIBUTES[attribute].greetings.filter(func(g): return not g in _used_greetings)
+	var sets: Array = DialogueGreetings.SETS.get(attribute, [])
+	return sets.filter(func(g): return not g in _used_greetings)
 
 ## Adds a line under today's day in the log.
 func log_line(text: String) -> void:

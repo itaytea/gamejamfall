@@ -61,7 +61,8 @@ static func random(infect_chance: float) -> Resident:
 	var names: Array = PersonalityData.ATTRIBUTES.keys()
 	names.shuffle()
 	r.attributes = [names[0], names[1]]
-	r.dialogue_id = PersonalityData.ATTRIBUTES[r.attributes[0]].greetings.pick_random()
+	var sets: Array = DialogueGreetings.SETS.get(r.attributes[0], [])
+	r.dialogue_id = sets.pick_random() if sets.size() > 0 else 0
 	r.voice = randi() % 3
 	r.portrait_id = randi() % Balance.PORTRAIT_COUNT
 	r.base_id = randi() % Balance.BASE_COUNT

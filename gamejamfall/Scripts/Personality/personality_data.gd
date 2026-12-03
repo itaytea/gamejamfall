@@ -8,21 +8,21 @@ extends RefCounted
 
 const TRAITS := ["Driven", "Selfish", "Volatile", "Skeptic", "Withdrawn", "Social", "Intelligent"]
 
-## Attributes: their traits, and which visitor greeting sets (v<n> in visitors.dialogue)
-## can introduce someone whose FIRST attribute is this one. Quirks live in social.gd.
+## Attributes and their traits. Quirks live in social.gd. Which visitor greeting sets each
+## attribute uses lives in Dialogue/greetings.gd (written by the Dialogue Desk export).
 const ATTRIBUTES := {
-	"Paranoid":    {"traits": ["Skeptic", "Volatile"],     "greetings": [11, 12, 23]},
-	"Gossip":      {"traits": ["Social", "Skeptic"],       "greetings": [2, 18, 24]},
-	"Thief":       {"traits": ["Selfish", "Volatile"],     "greetings": [5, 1, 25]},
-	"Hoarder":     {"traits": ["Selfish", "Withdrawn"],    "greetings": [15, 8]},
-	"Lone wolf":   {"traits": ["Driven", "Withdrawn"],     "greetings": [3, 17]},
-	"Hothead":     {"traits": ["Volatile", "Driven"],      "greetings": [6]},
-	"Nerd":        {"traits": ["Withdrawn", "Intelligent"], "greetings": [10, 13]},
-	"Schemer":     {"traits": ["Selfish", "Intelligent"],  "greetings": [21, 0]},
-	"Charmer":     {"traits": ["Intelligent", "Social"],   "greetings": [7, 19]},
-	"Ideologue":   {"traits": ["Skeptic", "Driven"],       "greetings": [16, 14]},
-	"Survivalist": {"traits": ["Skeptic", "Withdrawn"],    "greetings": [4, 22]},
-	"Team player": {"traits": ["Social", "Driven"],        "greetings": [9, 20]},
+	"Paranoid":    {"traits": ["Skeptic", "Volatile"]},
+	"Gossip":      {"traits": ["Social", "Skeptic"]},
+	"Thief":       {"traits": ["Selfish", "Volatile"]},
+	"Hoarder":     {"traits": ["Selfish", "Withdrawn"]},
+	"Lone wolf":   {"traits": ["Driven", "Withdrawn"]},
+	"Hothead":     {"traits": ["Volatile", "Driven"]},
+	"Nerd":        {"traits": ["Withdrawn", "Intelligent"]},
+	"Schemer":     {"traits": ["Selfish", "Intelligent"]},
+	"Charmer":     {"traits": ["Intelligent", "Social"]},
+	"Ideologue":   {"traits": ["Skeptic", "Driven"]},
+	"Survivalist": {"traits": ["Skeptic", "Withdrawn"]},
+	"Team player": {"traits": ["Social", "Driven"]},
 }
 
 ## Trait x job scores, -2..+2 (the Jobs chart). An attribute's score is the sum of its traits.
