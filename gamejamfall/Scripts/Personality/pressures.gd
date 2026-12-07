@@ -23,9 +23,9 @@ const WINTER_LENGTH := 4                 # ...the last this-many of them are win
 const WINTER_GARDEN_MULT := 0.5          # Garden yield in winter
 
 # Soil (one value per plot, 1.0 = full yield)
-const SOIL_WEAR_PER_NIGHT := 0.08        # A worked plot loses this...
+const SOIL_WEAR_PER_NIGHT := 0.06        # A worked plot loses this... (was 0.08: a tad harsh)
 const SOIL_REST_PER_NIGHT := 0.15        # ...an unworked one gains this back
-const SOIL_MIN := 0.4
+const SOIL_MIN := 0.5                     # Was 0.4
 const SOIL_TIRED := 0.6                  # Below this the report says the soil is worn out
 
 # Blight
@@ -34,8 +34,8 @@ const BLIGHT_CHANCE_CAP := 0.2           # ...up to this
 const BLIGHT_NIGHTS := 3                 # A blighted plot grows nothing for this many nights
 
 # Job fatigue
-const FATIGUE_AFTER := 4                 # Nights on the same job before it starts to grate
-const FATIGUE_STRESS_STEP := 0.5         # Extra stress per night past that, growing each night...
+const FATIGUE_AFTER := 5                 # Nights on the same job before it starts to grate
+const FATIGUE_STRESS_STEP := 0.4         # Extra stress per night past that, growing each night...
 const FATIGUE_STRESS_CAP := 3.0          # ...up to this per night
 const FATIGUE_DRIVEN_MULT := 0.5         # Driven people mind the grind less
 

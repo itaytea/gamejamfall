@@ -319,6 +319,9 @@ func _refresh_warning() -> void:
 	var gardeners: int = GameState.residents.filter(
 		func(r): return r.is_present() and r.task == Resident.Task.GARDENER).size()
 	var cues: Array[String] = []
+	var ult: Dictionary = Social.ultimatum
+	if not ult.is_empty() and ult.target in GameState.residents:
+		cues.append("ultimatum")                   # Most urgent: people will leave tonight
 	if GameState.projected_meals() < 0:
 		cues.append("not_enough_food")
 	if not GameState.has_guard():
@@ -330,6 +333,8 @@ func _refresh_warning() -> void:
 		"projected": GameState.projected_meals(),
 		"gardeners": gardeners,
 		"plots": Pressures.plot_count(),
+		"ultimatum_by": Social._and_list(ult.by.map(func(o): return o.name)) if not ult.is_empty() else "",
+		"ultimatum_target": ult.target.name if not ult.is_empty() else "",
 	}
 	var lines: Array[String] = []
 	for cue in cues.slice(0, 2):
@@ -370,6 +375,9 @@ func _make_row(r: Resident) -> HBoxContainer:
 		task.pressed.connect(_cycle_task.bind(r, 1))
 		task.set_meta("nav_key", "task%d" % r.get_instance_id())
 		task.gui_input.connect(_on_task_gui_input.bind(r))
+	if r.resting():                              # Collapsed last night, or hurt on the road
+		task.text = "Hurt %d" % r.rest_days_left() if r.hurt else "Resting"
+		task.disabled = true
 	row.add_child(task)
 	if r == _bump:
 		_bump_up(task)

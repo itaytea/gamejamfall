@@ -7,7 +7,7 @@ extends Control
 
 const FADE_TIME := 0.6
 const DEATH_HOLD := 2.0        # Seconds of black while the death sound starts, before a night where someone died
-const DEATH_EVENTS := ["died", "starved", "fight_killed", "forager_lost", "lab_lost"]
+const DEATH_EVENTS := ["died", "starved", "fight_killed", "forager_lost", "lab_lost", "raid_lost"]
 const MENU_SCENE := "res://Scenes/main_menu.tscn"
 
 @onready var holder: Control = $StageHolder

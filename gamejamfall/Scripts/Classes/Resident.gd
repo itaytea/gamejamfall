@@ -21,7 +21,7 @@ const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa",
 
 #identity
 var name : String
-var portrait_id: 	int #for now, if drinah decides to have a randomized system itll be different
+var portrait_id: int #for now, if drinah decides to have a randomized system itll be different
 var base_id: int
 var clothes_id: int
 var face_id: int
@@ -40,6 +40,12 @@ var stress := PersonalityData.STRESS_START
 var hunger := 0                 # Nights in a row without food
 var hoard := 0                  # Hoarder: meals hidden away
 var refused_day := -1           # Paranoid: the day they last refused a test (no asking again that day)
+var rest_until := -1            # Can only rest (Idle) up to and including this day: collapsed, or hurt on the road
+var hurt := false               # Resting because they got hurt (not just worn out)
+var thefts := 0                 # Selfish: times they've stolen food (they get bolder)
+var garden_skill := false       # Got good at gardening (GREEN_THUMB_NIGHTS in a row)
+var is_raider := false          # A raiding party at the door, not a person to let in
+var raid_demand := 0            # Meals the raiders want ({{raid_demand}} in visitors.dialogue)
 static var _next_id := 1
 
 #sickness - known variables
@@ -111,6 +117,13 @@ func run_test(fail_chance: float = Balance.TEST_FAIL_CHANCE) -> void:
 ## Paranoid prototype: refused a test today (shows as "Refused"; ask again tomorrow).
 func refused_today() -> bool:
 	return refused_day == GameState.day
+
+## Collapsed or hurt: Idle today, no other job.
+func resting() -> bool:
+	return GameState.day <= rest_until
+
+func rest_days_left() -> int:
+	return rest_until - GameState.day + 1
 
 #untested or inconclusive: a test would still tell you something
 func can_be_tested() -> bool:

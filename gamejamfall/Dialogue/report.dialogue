@@ -484,6 +484,14 @@ if amount > 0
 % By breakfast, {{name}} had told everyone about {{news}}.
 => END
 
+~ rumour_few
+% {{name}} couldn't stop talking about {{news}}.
+% {{name}} kept bringing up {{news}} at dinner.
+% There's hardly anyone left to tell, but {{name}} still went on about {{news}}.
+% {{name}} wouldn't let anyone forget about {{news}}.
+% {{name}} spent the whole evening on {{news}}.
+=> END
+
 ~ grief
 % {{name}} hasn't stopped crying since losing {{other}}.
 % {{name}} took the loss of {{other}} hard.
@@ -499,6 +507,122 @@ if amount > 0
 %1.01 {{name}} says they don't even take pleasure in the blue sky anymore.
 % {{name}} was staring at the wall all night.
 % {{name}} says trying to survive is futile.
+=> END
+
+# forager_hurt: replaces forager_returned when the forager came back hurt.
+# {{name}}, {{amount}} = meals, {{materials}} = materials, {{days}} = days off work.
+~ forager_hurt
+%
+	{{name}} came back limping, carrying {{amount}} meals and {{materials}} materials.
+	They need {{days}} days off their feet.
+%
+	{{name}} twisted an ankle on the road, but made it back.
+	{{amount}} meals and {{materials}} materials. No work for {{days}} days.
+%
+	{{name}} came home bleeding from a cut on their arm.
+	They brought {{amount}} meals and {{materials}} materials. {{days}} days to heal.
+%
+	{{name}} took a fall on the way home, but held on to the bag.
+	{{amount}} meals and {{materials}} materials. {{days}} days of rest, at least.
+%
+	A dog bit {{name}} on the road. They still got home with {{amount}} meals
+	and {{materials}} materials. They need {{days}} days to heal.
+=> END
+
+~ food_stolen_bold
+% Whoever is stealing isn't even hiding it now. {{amount}} meals gone.
+% The thief is getting greedy. {{amount}} meals vanished overnight.
+% A whole shelf of the pantry is empty. {{amount}} meals, gone.
+% {{amount}} meals missing. The thief is getting bolder.
+% Someone took {{amount}} meals. They know nobody will stop them.
+=> END
+
+~ green_thumb
+% {{name}} has a feel for the soil now. The garden will give more.
+% {{name}} knows every row of the garden by heart.
+% After nights in the dirt, {{name}} has become a real gardener.
+% {{name}} worked out which plants like shade. The harvest will grow.
+% The garden loves {{name}}. Everything they plant comes up strong.
+=> END
+
+~ raid_beaten
+% The raiders came in the night. {{name}} held them off.
+% Shouts at the fence. {{name}} drove the raiders away.
+% {{name}} fought off the raiders, barely.
+% The raiders tried the gate. {{name}} sent them running.
+% {{name}} stood their ground. The raiders left empty-handed.
+=> END
+
+~ raid_beaten_well
+% The raiders took one look at {{name}} and ran.
+% {{name}} handled the raiders like it was nothing. A born guard.
+% Three raiders came. {{name}} sent all three running, unhurt.
+% {{name}} was waiting for them. The raiders never got past the gate.
+% Nobody gets past {{name}}. The raiders learned that the hard way.
+=> END
+
+~ raid_lost
+% The raiders overpowered {{name}}. They took {{amount}} meals.
+% {{name}} didn't survive the raid. {{amount}} meals were taken.
+% The raiders cut {{name}} down at the gate and took {{amount}} meals.
+% {{name}} fought alone and lost. The raiders left with {{amount}} meals.
+% You found {{name}} by the gate at dawn. {{amount}} meals were gone.
+=> END
+
+~ raid_unguarded
+% Nobody was on guard. The raiders walked in and took {{amount}} meals.
+% With no guard, the raiders helped themselves. {{amount}} meals gone.
+% The raiders found the gate unguarded. They took {{amount}} meals.
+% No one stopped the raiders. {{amount}} meals are gone.
+% The raiders came and went as they pleased. {{amount}} meals lost.
+=> END
+
+~ ultimatum
+% {{names}} want {{target}} gone by tomorrow night, or they leave.
+% {{names}} have had enough of {{target}}. It's them or {{target}}.
+% {{names}} will leave tomorrow night if {{target}} is still here.
+% {{names}} gave you a choice. {{target}} goes, or they do.
+% {{names}} packed their bags. Exile {{target}}, or they're gone.
+=> END
+
+~ ultimatum_met
+% With {{target}} gone, {{names}} decided to stay.
+% {{names}} got what they wanted. They're staying.
+% {{names}} unpacked their bags.
+% {{target}} is gone. {{names}} seem satisfied, for now.
+% {{names}} nodded at you this morning. They're staying.
+=> END
+
+~ ultimatum_left
+% {{names}} kept their word. They left in the night.
+% {{target}} is still here, so {{names}} are gone.
+% {{names}} walked out the gate and didn't look back.
+% You chose {{target}}. {{names}} left before dawn.
+% {{names}} took their things and left. The farm feels empty.
+=> END
+
+~ wave_warning
+% The radio crackles. The wave reaches the farm in {{days}} days.
+% The wind smells of rot. The wave is {{days}} days away.
+% Birds are fleeing south. The wave is {{days}} days out.
+% Spores on the morning frost. {{days}} days until the wave.
+% The sky to the north has turned grey. {{days}} days left.
+=> END
+
+~ wave_tomorrow
+% The wave arrives tomorrow. There's no more time.
+% The air is thick with spores. Tomorrow, the wave hits.
+% Grey dust is settling on everything. The wave comes tomorrow.
+% Tomorrow the wave reaches the farm.
+% One more night. Then the wave.
+=> END
+
+~ wave_arrived
+% The wave has reached the farm. The air itself is sick now.
+% Spores everywhere. The wave is here.
+% The sky went grey and stayed grey. The wave has come.
+% The wave is here. Nothing grows right anymore.
+% The rot is in the air, the water, the soil. The wave has arrived.
 => END
 
 ~ went_hungry

@@ -24,6 +24,8 @@ var _rumour_by: Resident = null # ...who spread it...
 var _rumour_size := 0.0         # ...and how much trust it cost (one rumour line a night: the worst)
 var _bonded_tonight := {}       # Pairs who already had their late-night talk tonight
 var _fought_tonight := {}       # Residents (by id) who were already in a fight tonight
+var ultimatum := {}             # {target, by, day}: these people want target exiled by that night, or they leave
+var _soured_tonight := {}       # Pairs (by _key) whose relationship took a hit tonight: no late-night talk for them
 var _quiet_nights := 0          # Pacing: quiet nights in a row (see PersonalityData.QUIET_NIGHT)
 var _last_notable := 0          # Pacing: how many notable events last night had
 var _exposed := {}              # Residents (by id) caught with a food stash: nobody needs to tell on them anymore
@@ -46,6 +48,7 @@ func reset() -> void:
 	_exiled_today.clear()
 	_deaths_tonight.clear()
 	_clear_rumour()
+	ultimatum = {}
 	_quiet_nights = 0
 	_last_notable = 0
 	_exposed.clear()
@@ -59,7 +62,11 @@ func on_admit(_r: Resident) -> void:
 
 func on_exile(r: Resident) -> void:
 	_exiled_today.append(r)
-	_trust_hit(PersonalityData.TRUST_EXILE, "you exiling %s" % r.name, [r])
+	# The ones who demanded this exile (an ultimatum) got what they wanted: they don't gossip about it
+	var involved: Array = [r]
+	if not ultimatum.is_empty() and ultimatum.target == r:
+		involved += ultimatum.by
+	_trust_hit(PersonalityData.TRUST_EXILE, "you exiling %s" % r.name, involved)
 	for o in _present():
 		if o == r or is_friend(o, r): continue      # Friends grieve tonight instead (+3, see _grieve)
 		o.stress = minf(o.stress + 0.5, 10.0)
@@ -73,6 +80,8 @@ func note_death(r: Resident) -> void:
 func night_events() -> void:
 	_bonded_tonight.clear()
 	_fought_tonight.clear()
+	_soured_tonight.clear()
+	_check_ultimatum()
 	# Grief over people exiled during the day
 	for gone in _exiled_today:
 		_grieve(gone, "exiled")
@@ -161,10 +170,17 @@ func night_events() -> void:
 	if picked.size() < at_least:
 		var rest := candidates.filter(func(c): return not c in picked and not _same_kind(c, picked))
 		picked += _weighted_pick(rest, at_least - picked.size())
-	# A stash found tonight comes first, so nobody tells on that person later tonight
-	picked.sort_custom(func(a, b): return a.apply.get_method() == "_stash_found" and b.apply.get_method() != "_stash_found")
+	# A stash found tonight comes first, so nobody tells on that person later tonight; kind
+	# moments (a late talk, comfort) come last, so a fight or a falling out tonight can stop them
+	picked.sort_custom(func(a, b): return _event_order(a) < _event_order(b))
 	for c in picked:
 		c.apply.call()
+
+const _FIRST := ["_stash_found"]
+const _LAST := ["_bonded", "_comfort"]
+func _event_order(c: Dictionary) -> int:
+	var m: String = c.apply.get_method()
+	return 0 if m in _FIRST else (2 if m in _LAST else 1)
 
 ## Pick up to n candidates, likelier ones more often, never two of the same kind.
 func _weighted_pick(pool: Array, n: int) -> Array:
@@ -227,6 +243,7 @@ func after_night(unfed: Array) -> void:
 		_grieve(dead, "died")
 	_spread_rumour()
 	_track_pacing()
+	_maybe_ultimatum()
 	var people := _present()
 	
 	# Relationships drift: a little for everyone under one roof, more between people
@@ -251,6 +268,7 @@ func after_night(unfed: Array) -> void:
 	
 	# Stress
 	Pressures.track_jobs(people)
+	_learn_gardening(people)
 	for r: Resident in people:
 		var up := Pressures.fatigue_stress(r)          # Same job night after night (prototype)
 		var down := PersonalityData.STRESS_RECOVERY
@@ -295,6 +313,8 @@ func is_enemy(a: Resident, b: Resident) -> bool:
 func change_rel(a: Resident, b: Resident, amount: float, announce := true) -> void:
 	var before := rel(a, b)
 	var after := clampf(before + amount, -10.0, 10.0)
+	if amount < 0.0 and announce:
+		_soured_tonight[_key(a, b)] = true
 	if a.has_attribute("Lone wolf") or b.has_attribute("Lone wolf"):
 		after = minf(after, 0.0)                     # Lone wolves bond with nobody
 	_rel[_key(a, b)] = after
@@ -363,11 +383,14 @@ func guard_dozed() -> bool:
 # ================================================================ Events
 
 func _theft(r: Resident) -> void:
-	var amount := mini(randi_range(1, 2), GameState.meals)
+	r.thefts += 1
+	var bold := r.thefts > PersonalityData.BOLD_THIEF_AFTER    # Never caught: they stop being careful
+	var want := randi_range(PersonalityData.BOLD_THIEF_MIN, PersonalityData.BOLD_THIEF_MAX) if bold else randi_range(1, 2)
+	var amount := mini(want, GameState.meals)
 	if amount <= 0: return
 	GameState.meals -= amount
 	r.hunger = 0
-	GameState._event("food_stolen", {"amount": amount})
+	GameState._event("food_stolen_bold" if bold else "food_stolen", {"amount": amount})
 	# Someone may name a culprit: Skeptics and Gossips notice, others sometimes do
 	var witnesses := _present().filter(func(o): return o != r)
 	if witnesses.is_empty(): return
@@ -448,7 +471,7 @@ func _accusation(r: Resident) -> void:
 	target.stress = minf(target.stress + 2.0, 10.0)
 	change_rel(r, target, -3.0)
 	if not true_claim:
-		_trust_hit(-2.0, "what %s said about %s" % [r.name, target.name], [r])   # Unfair, and people can tell
+		_trust_hit(-2.0, "what %s said about %s" % [r.name, target.name], [r, target])   # Unfair, and people can tell (a Gossip who was talked about doesn't spread it)
 	_maybe_defend(target, r)
 	# Paranoid quirk: accusing someone Volatile ends in a brawl
 	if r.has_attribute("Paranoid") and target.has_trait("Volatile"):
@@ -499,6 +522,8 @@ func _rivalry(a: Resident, b: Resident) -> void:
 
 func _collapse(r: Resident) -> void:
 	r.task = Resident.Task.IDLE
+	r.rest_until = GameState.day + 1             # They spend tomorrow resting
+	r.hurt = false
 	r.stress = maxf(r.stress - 3.0, 0.0)
 	GameState._event("collapse", {"name": r.name})
 
@@ -545,6 +570,7 @@ func share_meals(unfed: Array) -> Array:
 func _bonded(a: Resident, b: Resident) -> void:
 	if not a.is_present() or not b.is_present() or is_friend(a, b): return
 	if _key(a, b) in _bonded_tonight: return            # Both of them may have rolled it
+	if is_enemy(a, b) or _key(a, b) in _soured_tonight: return   # Not with someone they just fell out with
 	_bonded_tonight[_key(a, b)] = true
 	a.stress = maxf(a.stress - 1.0, 0.0)
 	b.stress = maxf(b.stress - 1.0, 0.0)
@@ -605,7 +631,7 @@ func _best_match(r: Resident) -> Resident:
 	var best: Resident = null
 	var best_c := 1
 	for o in _present():
-		if o == r or is_friend(r, o): continue
+		if o == r or is_friend(r, o) or is_enemy(r, o): continue
 		var c := chemistry(r, o)
 		if c > best_c:
 			best = o
@@ -641,7 +667,9 @@ func _trust_hit(amount: float, news := "", involved: Array = []) -> void:
 ## Tonight's rumour line: who spread what. Day-time news (an exile) waits for the night report.
 func _spread_rumour() -> void:
 	if _rumour_by != null and _rumour_by.is_present():
-		GameState._event("rumour", {"name": _rumour_by.name, "news": _rumour_news})
+		# "Everyone heard" only works with a crowd: on a small farm, the rumour_few lines
+		var kind := "rumour" if _present().size() >= PersonalityData.RUMOUR_CROWD else "rumour_few"
+		GameState._event(kind, {"name": _rumour_by.name, "news": _rumour_news})
 	_clear_rumour()
 
 func _clear_rumour() -> void:
@@ -650,6 +678,66 @@ func _clear_rumour() -> void:
 	_rumour_size = 0.0
 
 ## "Ann", "Ann and Bo", "Ann, Bo and Cy"
+## Someone with a knack for it (Driven or Social: a garden score of 1+) who gardens 3-5
+## nights in a row gets good at it for good (GameState adds GREEN_THUMB_BONUS meals).
+func _learn_gardening(people: Array) -> void:
+	for r: Resident in people:
+		if r.garden_skill or r.task != Resident.Task.GARDENER or trait_score(r, "garden") < 1:
+			continue
+		if Pressures.streak(r) >= Balance.GREEN_THUMB_NIGHTS + r.id % 3:
+			r.garden_skill = true
+			GameState._event("green_thumb", {"name": r.name})
+
+## A job score from personality alone (no coworkers): what someone is naturally inclined to.
+func trait_score(r: Resident, job: String) -> int:
+	var score := 0
+	var t := r.traits()
+	for x in t:
+		score += PersonalityData.JOB_SCORES[x][job] * t[x]
+	return score
+
+
+## Ultimatums: when trust is low, the people who can't stand someone demand you exile them
+## by the next night, or they'll leave. One at a time. (Command shows it as a warning.)
+func _maybe_ultimatum() -> void:
+	if not ultimatum.is_empty() or trust >= PersonalityData.TRUST_LOW:
+		return
+	if randf() >= PersonalityData.ULTIMATUM_CHANCE:
+		return
+	var people := _present()
+	var target: Resident = null
+	var foes: Array = []
+	for r: Resident in people:
+		var e := people.filter(func(o): return o != r and is_enemy(o, r))
+		if e.size() >= PersonalityData.ULTIMATUM_MIN_ENEMIES and e.size() > foes.size():
+			target = r
+			foes = e
+	if target == null:
+		return
+	foes = foes.slice(0, 3)
+	ultimatum = {"target": target, "by": foes, "day": GameState.day + 1}
+	GameState._event("ultimatum", {"names": _and_list(foes.map(func(o): return o.name)), "target": target.name})
+
+## The night it's due: if the target is still on the farm, the ones who asked leave.
+func _check_ultimatum() -> void:
+	if ultimatum.is_empty() or GameState.day < ultimatum.day:
+		return
+	var target: Resident = ultimatum.target
+	var by: Array = ultimatum.by.filter(func(o): return o in GameState.residents and not o.is_dead)
+	ultimatum = {}
+	if by.is_empty():
+		return
+	var names := _and_list(by.map(func(o): return o.name))
+	if target.is_dead or not target in GameState.residents:
+		trust = minf(trust + PersonalityData.ULTIMATUM_TRUST_MET, 100.0)
+		GameState._event("ultimatum_met", {"names": names, "target": target.name})
+		return
+	GameState._event("ultimatum_left", {"names": names, "target": target.name})
+	for o: Resident in by:
+		GameState.residents.erase(o)
+		_grieve(o, "left")
+
+
 static func _and_list(names: Array) -> String:
 	if names.size() <= 1: return "".join(names)
 	return ", ".join(names.slice(0, -1)) + " and " + str(names[-1])

@@ -37,11 +37,19 @@ var _log_view: LogView
 
 var _visitor: Resident
 var _busy := false   # True while dialogue plays; buttons are locked
+var _admit_text := ""    # The buttons' own labels (raiders swap them for PAY / REFUSE)
+var _deny_text := ""
+var _button_width := 25.0   # Raiders: Pay and Refuse keep the usual button width, centred
 
 
 func _ready() -> void:
 	_status.set_script(preload("res://Scripts/UI/drip_label.gd"))   # "Infected" drips
 	_status.set_process(true)
+	_admit_text = _admit_button.text
+	_deny_text = _deny_button.text
+	var row := _admit_button.get_parent() as HBoxContainer
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_button_width = (row.size.x - 2 * row.get_theme_constant("separation")) / 3.0   # One of the usual three
 	_test_button.pressed.connect(_on_test)
 	_test_button.set_meta("no_click", true)          # Plays the test result instead
 	_admit_button.pressed.connect(_on_admit)
@@ -95,6 +103,8 @@ func _say(kind: String) -> void:
 	_refresh()
 	_dialogue.voice = Sfx.VOICES_BY_TONE[_visitor.voice]   # Their own tone of voice
 	var cue := kind if kind == "refused" else "v%d_%s" % [_visitor.dialogue_id, kind]   # Refusals share one pool
+	if _visitor.is_raider:
+		cue = "raid_" + kind                         # raid_greet, raid_paid, raid_refused
 	await _dialogue.play(VISITOR_DIALOGUE, cue, [_visitor])
 	_busy = false
 	_refresh()
@@ -118,11 +128,23 @@ func _on_test() -> void:
 
 
 func _on_admit() -> void:
+	if _visitor.is_raider:
+		if GameState.pay_raiders(_visitor):
+			await _say("paid")
+			Sfx.play("footstepsaway")
+			_next_visitor()
+		return
 	if GameState.admit_visitor(_visitor):
 		_next_visitor()
 
 
 func _on_deny() -> void:
+	if _visitor.is_raider:
+		await _say("refused")
+		Sfx.play("footstepsaway")
+		GameState.refuse_raiders(_visitor)
+		_next_visitor()
+		return
 	await _say("rejected")
 	Sfx.play("footstepsaway")                           # They walk off as the screen fades
 	GameState.turn_away(_visitor)
@@ -148,6 +170,21 @@ func _refresh() -> void:
 	_test_button.disabled = _busy or not GameState.can_test(_visitor)
 	_admit_button.disabled = _busy or GameState.is_farm_full()
 	_deny_button.disabled = _busy
+	_admit_button.text = _admit_text
+	_deny_button.text = _deny_text
+	var raid := _visitor.is_raider
+	_test_button.visible = not raid
+	for b: Button in [_admit_button, _deny_button]:
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if raid else Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.x = _button_width if raid else 25.0
+	if raid:                                        # Raiders: pay what they ask, or refuse
+		_test_button.disabled = true
+		_status.text = "Armed"
+		_status.add_theme_color_override("font_color", COLOR_INFECTED)
+		_admit_button.text = "PAY %d" % _visitor.raid_demand
+		_admit_button.disabled = _busy or GameState.meals < _visitor.raid_demand
+		_deny_button.text = "REFUSE"
+
 
 
 # -- The folder: hover to see who's on the farm; click to pin it open, with a LOG tab --

@@ -25,7 +25,9 @@ const DIALOGUE_SET_WEIGHTS := [
 
 #
 const FORAGE_DAYS := 2
-const GARDEN_YIELD := 4                         # meals per gardener (x soil). Was 3: food was too tight
+const GARDEN_YIELD := 3                         # meals per gardener (x soil). A skilled gardener grows more (GREEN_THUMB_*)
+const GREEN_THUMB_BONUS := 2                    # Extra meals from someone who got good at gardening...
+const GREEN_THUMB_NIGHTS := 3                   # ...after gardening this many nights in a row (3-5: each person differs)
 const POOR_HARVEST_YIELD := 2
 const FORAGE_MIN := 3                         # meals a forager brings back
 const FORAGE_MAX := 4
@@ -39,6 +41,8 @@ const MAX_PLOTS := 5                         # ...up to this many
 const BED_COST := 5                      # C: only this many gardeners produce food; extras do nothing
 const ROAD_INFECT_CHANCE := 0.2             # foragers can catch it on the road (the player isn't told)
 const FORAGE_DEATH_CHANCE := 0.25            # B: chance a forager dies on the road (they never come back)
+const FORAGER_HURT_CHANCE := 0.2             # a forager who makes it home comes back hurt (about 1 trip in 5)...
+const HURT_DAYS := 3                         # ...and can't work for this many days
 
 #disease parameters
 const DISEASE_DAYS := 3
@@ -59,7 +63,7 @@ const MEALS_PER_PERSON := 1
 ## Normal until DREAD_START_DAY, creeps in slowly (felt around day 25), peaks at DREAD_FULL_DAY.
 ## Drives the darker screen, more spores, a little static, and "closing in" talk at night.
 const DREAD_START_DAY := 22
-const DREAD_FULL_DAY := 40
+const DREAD_FULL_DAY := 45                   # The outbreak wave (WAVE_DAY)
 const START_MEALS := 5                       # Food at the start of a run (before the scripted first night)
 
 #visitors: the door gets quieter as the outbreak goes on
@@ -73,6 +77,28 @@ const VISIT_CHANCE_END := 0.2                # ...falling steadily to this by VI
 const VISIT_FALLOFF_DAY := 30
 const INFECT_CHANCE_CAP := 0.9
 const EVENT_CHANCE := 0.15                   # chance of a random event (poor harvest) each night
+
+## Raiders: some mornings a raiding party comes to the door and demands food. Pay, or refuse
+## and tonight's guard fights them (their guard skill decides). Losing costs the guard's life.
+const RAID_START_DAY := 8                    # Never before this day
+const RAID_CHANCE := 0.15                    # Chance on any day after that...
+const RAID_GAP := 6                          # ...but not within this many days of the last raid
+const RAID_DEMAND_SHARE := 0.4               # They ask for this share of your food...
+const RAID_DEMAND_MIN := 3                   # ...but at least this many meals...
+const RAID_DEMAND_MAX := 8                   # ...and at most this many
+const RAID_WIN_BASE := 0.45                  # A guard's chance to win, plus...
+const RAID_WIN_PER_POINT := 0.12             # ...this per point of guard skill (Social.job_score)
+const RAID_WIN_MIN := 0.1
+const RAID_WIN_MAX := 0.9
+const RAID_GOOD_GUARD := 2                   # Guard skill at which beating them gets the "born guard" line
+const RAID_UNGUARDED_MULT := 2               # Refused with nobody on guard: they take this many times their demand
+
+## The outbreak wave: it reaches the farm on WAVE_DAY. Warnings before; after it, the air is
+## sick (anyone can catch it, unseen), gardens give less, and nearly every visitor is infected.
+const WAVE_DAY := 45
+const WAVE_WARN_DAYS := [35, 40]             # "The wave is N days away" (and the night before WAVE_DAY)
+const WAVE_AIR_INFECT_CHANCE := 0.15         # Each night after the wave: chance one healthy person catches it
+const WAVE_GARDEN_MULT := 0.75               # Garden yield after the wave
 
 #cure
 const RESEARCH_MIN := 2.5                    # research % gained per researcher per night (random in this range)

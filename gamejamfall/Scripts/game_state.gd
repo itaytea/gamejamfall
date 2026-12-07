@@ -44,6 +44,9 @@ var ration_short := 0                 # How many residents can't be fed tonight
 var _skip_admission := false          # Set when nobody guarded last night, the farm is full, or the road is empty
 var _visitors_tomorrow := 0           # Rolled each night (see _roll_visitors): who's on the road to the door
 var _garden_yield_override := -1      # Set by events; -1 = normal yield
+var raid_tonight := 0                 # Raiders you refused today: they come tonight wanting this many meals
+var _last_raid_day := -100
+var _poor_harvest := false            # Tonight's harvest is thin (its line plays just before the harvest line)
 var _used_names: Array[String] = []  # Every name given out this run (visitors included)
 var _used_greetings: Array[int] = [] # Greeting sets (v<n>) heard at the door this run
 ## Everything that happened this run, as the player saw it: [{day, lines}], oldest first.
@@ -66,6 +69,8 @@ func start_new_run() -> void:
 	_used_greetings.clear()
 	event_log.clear()
 	people_by_name.clear()
+	raid_tonight = 0
+	_last_raid_day = -100
 	events.clear()
 	is_over = false
 	lose_reason = ""
@@ -137,6 +142,7 @@ func _start_day() -> void:
 		var v := _make_person(visitor_infect_chance())
 		_pick_greeting(v)
 		visitors.append(v)
+	_maybe_raiders()
 	visitors_changed.emit()
 	
 	_set_stage(Stage.ADMISSION)
@@ -152,7 +158,7 @@ func _set_stage(stage: Stage) -> void:
 func is_farm_full() -> bool:
 	return residents.size() >= max_residents
 func can_test(r: Resident) -> bool:
-	return meals >= Balance.TEST_COST and r.can_be_tested() and not r.refused_today()
+	return not r.is_raider and meals >= Balance.TEST_COST and r.can_be_tested() and not r.refused_today()
 
 ## Door scene: if this returns true, play the visitor's "tested" cue.
 func test_visitor(r: Resident) -> bool:
@@ -192,7 +198,7 @@ func _test_fail_chance() -> float:
 	return Balance.TEST_FAIL_CHANCE * (0.5 if smart else 1.0)
 
 func admit_visitor(r: Resident) -> bool:
-	if is_farm_full(): return false
+	if r.is_raider or is_farm_full(): return false
 	visitors.erase(r)
 	residents.append(r)
 	log_line("You let %s in." % r.name)
@@ -201,6 +207,63 @@ func admit_visitor(r: Resident) -> bool:
 	residents_changed.emit()
 	return true
 
+## Raiders at the door: pay what they ask (if you have it) and they leave.
+func pay_raiders(r: Resident) -> bool:
+	if meals < r.raid_demand: return false
+	meals -= r.raid_demand
+	visitors.erase(r)
+	log_line("You paid the raiders %d meals." % r.raid_demand)
+	visitors_changed.emit()
+	return true
+
+## ...or refuse, and they come back tonight: tonight's guard has to fight them.
+func refuse_raiders(r: Resident) -> void:
+	raid_tonight = r.raid_demand
+	visitors.erase(r)
+	log_line("You refused the raiders.")
+	visitors_changed.emit()
+
+## Some mornings a raiding party is first at the door (see Balance.RAID_*).
+func _maybe_raiders() -> void:
+	if day < Balance.RAID_START_DAY or day - _last_raid_day < Balance.RAID_GAP or randf() >= Balance.RAID_CHANCE:
+		return
+	var r := Resident.random(0.0)
+	r.name = "Raiders"
+	r.is_raider = true
+	r.raid_demand = clampi(ceili(meals * Balance.RAID_DEMAND_SHARE), Balance.RAID_DEMAND_MIN, Balance.RAID_DEMAND_MAX)
+	visitors.push_front(r)
+	_last_raid_day = day
+
+## Tonight's raid, if you refused them: no guard (or one asleep) and they take double;
+## otherwise the best guard fights, and their guard skill decides it. Losing costs their life.
+func _resolve_raid(guarded: bool) -> void:
+	if raid_tonight <= 0:
+		return
+	var demand := raid_tonight
+	raid_tonight = 0
+	if not guarded:
+		var taken := mini(demand * Balance.RAID_UNGUARDED_MULT, maxi(meals, 0))
+		meals -= taken
+		_event("raid_unguarded", {"amount": taken})
+		return
+	var guards := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GUARD)
+	var best: Resident = guards[0]
+	for g: Resident in guards:
+		if Social.job_score(g, "guard") > Social.job_score(best, "guard"):
+			best = g
+	var score := Social.job_score(best, "guard")
+	var win := clampf(Balance.RAID_WIN_BASE + Balance.RAID_WIN_PER_POINT * score, Balance.RAID_WIN_MIN, Balance.RAID_WIN_MAX)
+	if randf() < win:
+		best.stress = minf(best.stress + 1.0, 10.0)
+		_event("raid_beaten_well" if score >= Balance.RAID_GOOD_GUARD else "raid_beaten", {"name": best.name})
+		return
+	best.is_dead = true
+	residents.erase(best)
+	Social.note_death(best)
+	var lost := mini(demand, maxi(meals, 0))
+	meals -= lost
+	_event("raid_lost", {"name": best.name, "amount": lost})
+
 ## Door scene: play the visitor's "rejected" cue first, then call this.
 func turn_away(r: Resident) -> void:
 	log_line("You turned %s away." % r.name)
@@ -208,6 +271,8 @@ func turn_away(r: Resident) -> void:
 	visitors_changed.emit()
 
 func assign_task(r: Resident, task: Resident.Task) -> void:
+	if r.resting() and task != Resident.Task.IDLE:
+		return
 	r.set_task(task)
 	residents_changed.emit()
 
@@ -245,6 +310,8 @@ func present_residents() -> Array:
 ## D: visitors are more likely to be infected the longer the outbreak goes on.
 ## Visitors get sicker every day: slowly until INFECT_RAMP_DAY, then faster.
 func visitor_infect_chance() -> float:
+	if day >= Balance.WAVE_DAY:
+		return Balance.INFECT_CHANCE_CAP              # After the wave, nearly everyone out there has it
 	var early := mini(day - 1, Balance.INFECT_RAMP_DAY - 1)
 	var late := maxi(day - Balance.INFECT_RAMP_DAY, 0)
 	var chance := Balance.VISITOR_INFECT_CHANCE + early * Balance.VISITOR_INFECT_CHANCE_PER_DAY + late * Balance.VISITOR_INFECT_CHANCE_PER_DAY_LATE
@@ -258,6 +325,8 @@ func productive_gardeners() -> int:
 ## Tasks this resident can be given right now. Lab and Synthesize only appear once
 ## unlocked, and only one person at a time can hold each.
 func available_tasks(r: Resident) -> Array:
+	if r.resting():                            # Collapsed last night: a day of rest
+		return [Resident.Task.IDLE]
 	var tasks := [Resident.Task.IDLE, Resident.Task.GUARD, Resident.Task.GARDENER, Resident.Task.FORAGER]
 	if research < 100.0:                       # Research is done once the lab unlocks
 		tasks.append(Resident.Task.RESEARCHER)
@@ -301,7 +370,8 @@ func _garden_total(base: int) -> int:
 	var plots := Pressures.open_plots()               # Healthy plots, best soil first
 	var total := 0
 	for i in mini(working.size(), plots.size()):
-		total += roundi(Social.garden_yield(working[i], base) * Pressures.plot_mult(plots[i], day))
+		var grown := Social.garden_yield(working[i], base) + (Balance.GREEN_THUMB_BONUS if working[i].garden_skill else 0)
+		total += roundi(grown * Pressures.plot_mult(plots[i], day) * (Balance.WAVE_GARDEN_MULT if day >= Balance.WAVE_DAY else 1.0))
 	return total
 
 
@@ -322,6 +392,9 @@ func _resolve_night() -> void:
 	else:
 		_roll_event()
 	
+	# 1a. The outbreak wave: warnings, then the air itself is sick
+	_wave_night()
+
 	# 1b. Personalities (prototype): traits and stress turn into events. These come
 	#     before the work, so a rivalry, a collapse or a refusal is reported (and counts)
 	#     before the harvest numbers.
@@ -344,6 +417,10 @@ func _resolve_night() -> void:
 	var gardeners := productive_gardeners()
 	if gardeners > 0:
 		var grown := _garden_total(yield_per)       # Each gardener's job score changes their yield
+		if _poor_harvest:
+			# name: a gardener to blame (some lines use it); total: what the whole garden made tonight
+			var tending := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
+			_event("poor_harvest", {"amount": Balance.POOR_HARVEST_YIELD, "total": grown, "name": tending.pick_random().name})
 		meals += grown
 		# name: one of tonight's gardeners (the only one, if gardeners == 1)
 		var working := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
@@ -409,7 +486,14 @@ func _resolve_night() -> void:
 				meals += new_meals
 				materials += new_materials
 				r.return_home()
-				_event("forager_returned", {"name": r.name, "amount": new_meals, "materials": new_materials, "food": meals})
+				var haul := {"name": r.name, "amount": new_meals, "materials": new_materials, "food": meals}
+				if randf() < Balance.FORAGER_HURT_CHANCE:     # About 1 trip in 5: hurt, a few days off
+					r.rest_until = day + Balance.HURT_DAYS
+					r.hurt = true
+					haul["days"] = Balance.HURT_DAYS
+					_event("forager_hurt", haul)          # Its own lines: back hurt, with the haul
+				else:
+					_event("forager_returned", haul)
 
 	# (3b. Personalities moved up to 1b, before the work)
 	_opening_night = false
@@ -524,6 +608,10 @@ func _finish_night(unfed: Array) -> void:
 
 	Pressures.winter_events(day)                       # Prototype: winter warnings
 	var guarded := has_guard() and (day == 1 or not Social.guard_dozed())   # The scripted opening night's guard stays awake
+	_resolve_raid(guarded)
+	if residents.is_empty():   # The raid may have taken the last one
+		_lose("lost_alone", "You are the last one standing.")
+		return
 	_visitors_tomorrow = _roll_visitors(day + 1)
 	
 	# 8. Farm full: no one can be let in, so tomorrow's door is skipped (and no one slips in)
@@ -579,21 +667,27 @@ func _research_cue(was_done: bool) -> String:
 
 func _roll_event() -> void:
 	_garden_yield_override = -1
+	_poor_harvest = false
 	if randf() >= Balance.EVENT_CHANCE: return
 	
 	# Phase 7: replace with a weighted pick from an event list.
 	var any_gardener := residents.any(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
 	if any_gardener:
 		_garden_yield_override = Balance.POOR_HARVEST_YIELD
-		
-		# name: a gardener to blame (some lines use it); total: what the whole garden made tonight
-		var gardeners := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER)
-		var blamed: Resident = gardeners.pick_random()
-		_event("poor_harvest", {
-			"amount": Balance.POOR_HARVEST_YIELD,
-			"total": productive_gardeners() * Balance.POOR_HARVEST_YIELD,
-			"name": blamed.name,
-		})
+		_poor_harvest = true                # Reported at the harvest, right before its numbers
+
+## The outbreak wave (Balance.WAVE_*): it's coming, it's here, and after it anyone can catch it.
+func _wave_night() -> void:
+	if day in Balance.WAVE_WARN_DAYS:
+		_event("wave_warning", {"days": Balance.WAVE_DAY - day})
+	elif day == Balance.WAVE_DAY - 1:
+		_event("wave_tomorrow")
+	elif day == Balance.WAVE_DAY:
+		_event("wave_arrived")
+	if day >= Balance.WAVE_DAY and randf() < Balance.WAVE_AIR_INFECT_CHANCE:
+		var victim := _random_healthy()
+		if victim != null:
+			victim.infect()                   # Nobody sees it happen
 
 func _forced_entry(count: int) -> void:
 	_skip_admission = true

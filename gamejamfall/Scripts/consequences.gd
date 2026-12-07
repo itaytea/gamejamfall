@@ -152,6 +152,7 @@ func _tonight_text(r: Resident) -> String:
 	for e in GameState.events:
 		if e.get("name", "") == r.name:
 			if e.type == "forager_returned": return "Back from road"
+			if e.type == "forager_hurt": return "Back, hurt"
 			if e.type == "lab_returned": return "Back from lab"
 	return TASK_NAMES.get(r.task, "Idle")
 

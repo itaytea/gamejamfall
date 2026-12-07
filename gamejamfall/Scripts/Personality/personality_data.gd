@@ -111,6 +111,15 @@ const TRUST_DISSENT := 15.0            # Below this: people start refusing work
 ## Dread (late in a run): someone says the world feels like it's closing in
 const CLOSING_IN_CHANCE := 0.08        # Per resident at full dread, x(1 + stress / 5)
 const CLOSING_IN_STRESS := 0.25        # Everyone else who hears it
+## Thieves get bolder: after this many thefts without being exiled, they take more
+const BOLD_THIEF_AFTER := 3
+const BOLD_THIEF_MIN := 2
+const BOLD_THIEF_MAX := 4
+## Ultimatums: when trust is low, people who can't stand someone demand you exile them
+const RUMOUR_CROWD := 4               # A Gossip tells "everyone" only with this many people on the farm (fewer: rumour_few)
+const ULTIMATUM_CHANCE := 0.3          # Each night trust is below TRUST_LOW (one at a time)
+const ULTIMATUM_MIN_ENEMIES := 2       # The target needs at least this many enemies on the farm
+const ULTIMATUM_TRUST_MET := 3.0       # Trust back when you give them what they asked
 const MAX_SOCIAL_EVENTS := 3           # Never more personality events than this in one night
 ## Pacing: how many personality events a night gets, so nights aren't feast or famine
 const EVENTS_PER_NIGHT := 1            # Usual number of personality events a night...

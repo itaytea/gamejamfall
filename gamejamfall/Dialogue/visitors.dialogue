@@ -16,6 +16,30 @@
 % {{name}}: Hell no!
 => END
 
+# Raiders: a raiding party at the door. {{raid_demand}} = the meals they want.
+~ raid_greet
+%
+	{{name}}: Evening. Nice little farm you've got.
+	{{name}}: We'll take {{raid_demand}} meals, and we'll be on our way.
+%
+	{{name}}: Don't reach for anything.
+	{{name}}: {{raid_demand}} meals. Then nobody gets hurt.
+%
+	{{name}}: We've been watching your gate for days.
+	{{name}}: {{raid_demand}} meals, and you never see us again.
+=> END
+
+~ raid_paid
+% {{name}}: Pleasure doing business.
+% {{name}}: Smart. Real smart.
+% {{name}}: See? Easy.
+=> END
+
+~ raid_refused
+% {{name}}: Wrong answer. We'll be back tonight.
+% {{name}}: Hope your guard stays awake tonight.
+% {{name}}: Sleep with one eye open.
+=> END
 
 # ============================================================
 # PARANOID  (Skeptic + Volatile)
